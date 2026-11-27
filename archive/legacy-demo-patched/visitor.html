@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goggle — بوابة دخول المعرض</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a0f2e;--navy2:#0d1540;--blue:#1a2a7a;
+  --gold:#c9a84c;--gold2:#e8c76a;
+  --cyan:#00d4ff;--green:#00c853;--red:#ff4444;--orange:#ff9800;
+  --white:#f8f6f0;--gray:#8892b0;
+  --card:rgba(255,255,255,0.04);--border:rgba(201,168,76,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--navy);color:var(--white);direction:rtl;min-height:100vh;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(26,42,122,.6) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 50% at 80% 80%,rgba(201,168,76,.12) 0%,transparent 60%),var(--navy);}
+
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;align-items:center;justify-content:center;padding:2rem;}
+
+/* ══════════════════════════════════════
+   SHARED CARD
+══════════════════════════════════════ */
+.gate-box{width:100%;max-width:520px;background:rgba(13,21,64,.9);border:1px solid var(--border);
+  border-radius:24px;padding:2.2rem;backdrop-filter:blur(20px);box-shadow:0 40px 80px rgba(0,0,0,.5);
+  animation:slideUp .5s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+/* expo banner */
+.expo-banner{background:linear-gradient(135deg,#1a3a7a,#0d1a50);border-radius:16px;padding:1.5rem;
+  margin-bottom:1.5rem;position:relative;overflow:hidden;text-align:center;}
+.expo-banner::before{content:'🏭';position:absolute;left:1rem;top:50%;transform:translateY(-50%);
+  font-size:4rem;opacity:.12;}
+.expo-banner h2{font-size:1.25rem;font-weight:900;font-family:'Tajawal',sans-serif;margin-bottom:.3rem;}
+.expo-banner p{font-size:.8rem;color:rgba(255,255,255,.6);}
+.expo-org{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.6rem;font-size:.78rem;color:var(--gold2);}
+
+/* badge */
+.access-badge{display:inline-flex;align-items:center;gap:.4rem;border-radius:20px;padding:.35rem 1rem;
+  font-size:.8rem;font-weight:700;margin-bottom:1.2rem;}
+.access-free{background:rgba(0,200,83,.15);border:1px solid rgba(0,200,83,.3);color:var(--green);}
+.access-paid{background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);color:var(--gold2);}
+
+/* form */
+.fg{margin-bottom:1rem;}
+.fg label{display:block;font-size:.8rem;color:var(--gray);margin-bottom:.4rem;font-weight:600;}
+.fi{width:100%;padding:.78rem 1rem;background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.2);
+  border-radius:10px;color:var(--white);font-family:'Cairo',sans-serif;font-size:.92rem;transition:all .3s;outline:none;}
+.fi:focus{border-color:var(--gold);background:rgba(201,168,76,.05);}
+.fi::placeholder{color:var(--gray);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+
+.btn-gold{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;
+  border-radius:12px;color:var(--navy);font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .3s;margin-top:.4rem;box-shadow:0 8px 25px rgba(201,168,76,.3);}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 15px 35px rgba(201,168,76,.5);}
+.btn-gold:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.btn-outline{width:100%;padding:.8rem;background:transparent;border:1px solid var(--border);border-radius:12px;
+  color:var(--white);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .3s;margin-top:.6rem;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+
+.msg{padding:.65rem 1rem;border-radius:8px;font-size:.82rem;margin-top:.5rem;display:none;}
+.msg.err{background:rgba(255,68,68,.12);border:1px solid rgba(255,68,68,.3);color:#ff7070;display:block;}
+.msg.ok{background:rgba(0,200,83,.12);border:1px solid rgba(0,200,83,.3);color:#50e890;display:block;}
+
+.privacy-note{display:flex;align-items:flex-start;gap:.5rem;margin-top:1rem;font-size:.74rem;color:var(--gray);line-height:1.5;}
+.privacy-note input{margin-top:2px;accent-color:var(--gold);}
+
+/* ══════════════════════════════════════
+   PAYMENT SCREEN — TICKET TIERS
+══════════════════════════════════════ */
+.ticket-grid{display:flex;flex-direction:column;gap:.7rem;margin-bottom:1.2rem;}
+.ticket{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.2rem;
+  cursor:pointer;transition:all .25s;display:flex;align-items:center;justify-content:space-between;}
+.ticket:hover{border-color:rgba(201,168,76,.4);}
+.ticket.sel{border-color:var(--gold);background:rgba(201,168,76,.08);box-shadow:0 0 0 1px var(--gold);}
+.ticket-left{display:flex;align-items:center;gap:.8rem;}
+.ticket-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.ticket.sel .ticket-radio{border-color:var(--gold);}
+.ticket.sel .ticket-radio::after{content:'';width:10px;height:10px;background:var(--gold);border-radius:50%;}
+.ticket-name{font-size:.92rem;font-weight:700;}
+.ticket-desc{font-size:.74rem;color:var(--gray);margin-top:.15rem;}
+.ticket-price{font-size:1.05rem;font-weight:900;color:var(--gold2);font-family:'Tajawal',sans-serif;white-space:nowrap;}
+.ticket-price small{font-size:.68rem;color:var(--gray);font-weight:400;}
+
+/* payment methods */
+.pm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.2rem;}
+.pm{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem .5rem;
+  text-align:center;cursor:pointer;transition:all .2s;}
+.pm:hover,.pm.sel{border-color:var(--gold);background:rgba(201,168,76,.08);}
+.pm-icon{font-size:1.6rem;display:block;margin-bottom:.3rem;}
+.pm-name{font-size:.74rem;font-weight:600;color:var(--gray);}
+.pm.sel .pm-name{color:var(--gold2);}
+
+/* order summary */
+.summary{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1.2rem;}
+.sum-row{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:.5rem;color:var(--gray);}
+.sum-row.total{border-top:1px solid var(--border);padding-top:.6rem;margin-top:.4rem;color:var(--white);font-weight:700;font-size:1rem;}
+.sum-row.total span:last-child{color:var(--gold2);}
+
+/* card form */
+.card-fields{display:none;}
+.card-fields.show{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* spinner */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(10,15,46,.3);
+  border-top-color:var(--navy);border-radius:50%;animation:spinning .7s linear infinite;vertical-align:middle;margin-left:.3rem;}
+@keyframes spinning{to{transform:rotate(360deg);}}
+
+/* ══════════════════════════════════════
+   TICKET / SUCCESS SCREEN
+══════════════════════════════════════ */
+.ticket-card{
+  background:linear-gradient(135deg,#0d1a50,#1a2a7a);border:2px solid var(--gold);
+  border-radius:20px;padding:0;overflow:hidden;position:relative;margin-bottom:1.5rem;
+}
+.ticket-top{padding:1.5rem;text-align:center;border-bottom:2px dashed rgba(201,168,76,.4);position:relative;}
+.ticket-top::before,.ticket-top::after{
+  content:'';position:absolute;bottom:-12px;width:24px;height:24px;background:var(--navy);
+  border-radius:50%;
+}
+.ticket-top::before{right:-12px;}
+.ticket-top::after{left:-12px;}
+.ticket-check{font-size:3rem;margin-bottom:.5rem;animation:popIn .5s ease;}
+@keyframes popIn{0%{transform:scale(0);}80%{transform:scale(1.1);}100%{transform:scale(1);}}
+.ticket-status{font-size:1.1rem;font-weight:900;color:var(--gold2);font-family:'Tajawal',sans-serif;}
+.ticket-sub{font-size:.8rem;color:rgba(255,255,255,.6);margin-top:.2rem;}
+.ticket-bottom{padding:1.5rem;}
+.tk-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:.82rem;}
+.tk-row:last-child{border:none;}
+.tk-row span:first-child{color:rgba(255,255,255,.5);}
+.tk-row span:last-child{font-weight:700;}
+.qr-box{width:100px;height:100px;background:#fff;border-radius:10px;margin:0 auto 1rem;
+  display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#333;text-align:center;padding:.5rem;}
+
+/* mode switch (free/paid demo toggle) */
+.mode-switch{position:fixed;top:1rem;left:1rem;background:rgba(13,21,64,.9);border:1px solid var(--border);
+  border-radius:12px;padding:.6rem;font-size:.72rem;z-index:200;backdrop-filter:blur(10px);}
+.mode-switch select{background:var(--navy2);color:var(--white);border:1px solid var(--border);
+  border-radius:6px;padding:.3rem .5rem;font-family:'Cairo',sans-serif;font-size:.72rem;margin-right:.3rem;}
+
+#toast{position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%) translateY(100px);
+  background:rgba(13,21,64,.97);border:1px solid var(--gold);border-radius:12px;
+  padding:.7rem 1.4rem;font-size:.88rem;z-index:9999;transition:transform .3s;backdrop-filter:blur(20px);}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+@media(max-width:520px){.frow,.pm-grid{grid-template-columns:1fr;}.gate-box{padding:1.5rem;}}
+</style>
+
+<style>
+.ev-nav{
+  position:fixed !important;bottom:1.2rem !important;left:50% !important;right:auto !important;
+  top:auto !important;transform:translateX(-50%) !important;z-index:99999 !important;
+  background:rgba(10,15,46,0.96) !important;border:1px solid rgba(201,168,76,0.4) !important;
+  border-radius:50px !important;padding:.45rem !important;display:flex !important;
+  flex-direction:row !important;gap:.3rem !important;backdrop-filter:blur(20px) !important;
+  box-shadow:0 8px 32px rgba(0,0,0,.5) !important;width:auto !important;max-width:95vw !important;
+  min-width:unset !important;height:auto !important;margin:0 !important;align-items:center !important;
+  flex-wrap:wrap;justify-content:center;
+}
+.ev-nav a{
+  padding:.45rem .8rem !important;border-radius:40px !important;text-decoration:none !important;
+  font-family:'Cairo',sans-serif !important;font-size:.74rem !important;font-weight:600 !important;
+  color:rgba(255,255,255,.65) !important;transition:all .2s !important;white-space:nowrap !important;
+  display:inline-flex !important;align-items:center !important;gap:.3rem !important;
+  line-height:1 !important;width:auto !important;
+}
+.ev-nav a:hover{background:rgba(201,168,76,.15) !important;color:#e8c76a !important;}
+.ev-nav a.active{background:linear-gradient(135deg,#c9a84c,#e8c76a) !important;color:#0a0f2e !important;}
+@media(max-width:700px){
+  .ev-nav{bottom:.7rem !important;padding:.3rem !important;max-width:92vw !important;}
+  .ev-nav a{padding:.3rem .5rem !important;font-size:.65rem !important;}
+  .ev-lbl{display:none !important;}
+}
+</style>
+</head>
+<body><div role="status" style="position:fixed;top:0;left:0;right:0;z-index:100000;pointer-events:none;background:#c9a84c;color:#0a0f2e;font:600 .78rem Cairo,sans-serif;text-align:center;padding:.2rem .5rem">نسخة تجريبية — البيانات المعروضة أمثلة، ولا يُحفظ ولا يُدفع شيء فعلياً</div>
+
+<!-- demo mode switch -->
+<div class="mode-switch">
+  ⚙️ وضع تجريبي:
+  <select id="demoMode" onchange="switchDemo()">
+    <option value="free">معرض مجاني</option>
+    <option value="paid">معرض مدفوع</option>
+  </select>
+</div>
+
+<!-- ═══════════════════════════════════
+  ① FREE GATE — simple registration
+═══════════════════════════════════ -->
+<div id="freeGate" class="screen active">
+<div class="gate-box">
+  <div class="expo-banner">
+    <h2>🏭 معرض الصناعة الجزائري 2025</h2>
+    <p>أكبر تجمع صناعي افتراضي في الجزائر</p>
+    <div class="expo-org">🏢 تنظيم: شركة الأطلس للصناعات</div>
+  </div>
+
+  <div class="access-badge access-free">✅ دخول مجاني بالكامل</div>
+
+  <div style="font-size:.85rem;color:var(--gray);margin-bottom:1.2rem;">
+    سجّل بياناتك للدخول إلى المعرض ومتابعة الأجنحة والتواصل مع العارضين
+  </div>
+
+  <div class="fg">
+    <label>الاسم الكامل *</label>
+    <input class="fi" id="fv-name" placeholder="مثال: محمد بن أحمد">
+  </div>
+  <div class="frow">
+    <div class="fg">
+      <label>البريد الإلكتروني *</label>
+      <input class="fi" id="fv-email" type="email" placeholder="you@example.com">
+    </div>
+    <div class="fg">
+      <label>رقم الهاتف</label>
+      <input class="fi" id="fv-phone" type="tel" placeholder="0555 00 00 00">
+    </div>
+  </div>
+  <div class="fg">
+    <label>الولاية</label>
+    <select class="fi" id="fv-wilaya">
+      <option value="">اختر ولايتك (اختياري)</option>
+      <option>الجزائر العاصمة</option><option>وهران</option><option>قسنطينة</option>
+      <option>سطيف</option><option>عنابة</option><option>غرداية</option><option>أخرى</option>
+    </select>
+  </div>
+
+  <div class="privacy-note">
+    <input type="checkbox" id="fv-terms">
+    <span>أوافق على استخدام بياناتي للتواصل من قِبل العارضين في هذا المعرض فقط</span>
+  </div>
+
+  <div class="msg" id="freeMsg"></div>
+  <button class="btn-gold" id="freeBtn" onclick="doFreeEntry()">🚀 دخول المعرض الآن</button>
+  <button class="btn-outline" onclick="toast('الدخول كزائر بدون تسجيل — بيانات محدودة فقط')">👁️ تصفح سريع بدون تسجيل</button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════
+  ② PAID GATE — ticket selection
+═══════════════════════════════════ -->
+<div id="paidGate" class="screen">
+<div class="gate-box">
+  <div class="expo-banner">
+    <h2>✈️ معرض الجزائر السياحي 2025</h2>
+    <p>اكتشف أجمل الوجهات السياحية الجزائرية افتراضياً</p>
+    <div class="expo-org">🏢 تنظيم: وكالة الجزائر السياحية</div>
+  </div>
+
+  <div class="access-badge access-paid">🎫 معرض مدفوع — تذكرة دخول مطلوبة</div>
+
+  <h3 style="font-size:.88rem;font-weight:700;margin-bottom:.8rem;color:var(--gold2);">اختر تذكرتك</h3>
+  <div class="ticket-grid" id="ticketGrid">
+    <div class="ticket sel" data-price="500" data-name="تذكرة يومية" onclick="selTicket(this)">
+      <div class="ticket-left">
+        <div class="ticket-radio"></div>
+        <div>
+          <div class="ticket-name">🎟️ تذكرة يومية</div>
+          <div class="ticket-desc">دخول لمدة 24 ساعة — جميع الأجنحة</div>
+        </div>
+      </div>
+      <div class="ticket-price">500 <small>دج</small></div>
+    </div>
+    <div class="ticket" data-price="1200" data-name="تذكرة كاملة" onclick="selTicket(this)">
+      <div class="ticket-left">
+        <div class="ticket-radio"></div>
+        <div>
+          <div class="ticket-name">🌟 تذكرة كاملة المدة</div>
+          <div class="ticket-desc">دخول طوال مدة المعرض (30 يوم)</div>
+        </div>
+      </div>
+      <div class="ticket-price">1,200 <small>دج</small></div>
+    </div>
+    <div class="ticket" data-price="3000" data-name="تذكرة VIP" onclick="selTicket(this)">
+      <div class="ticket-left">
+        <div class="ticket-radio"></div>
+        <div>
+          <div class="ticket-name">👑 تذكرة VIP</div>
+          <div class="ticket-desc">دخول كامل + جلسات خاصة مع العارضين</div>
+        </div>
+      </div>
+      <div class="ticket-price">3,000 <small>دج</small></div>
+    </div>
+  </div>
+
+  <button class="btn-gold" onclick="goPayment()">متابعة للدفع ←</button>
+  <div style="text-align:center;margin-top:1rem;font-size:.76rem;color:var(--gray);">
+    💳 دفع آمن عبر CIB · Baridimob · بطاقة بنكية
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════
+  ③ PAYMENT SCREEN
+═══════════════════════════════════ -->
+<div id="paymentGate" class="screen">
+<div class="gate-box">
+  <h2 style="font-size:1.2rem;font-weight:900;margin-bottom:1.2rem;font-family:'Tajawal',sans-serif;">💳 إتمام عملية الدفع</h2>
+
+  <div class="summary">
+    <div class="sum-row"><span>المعرض</span><span style="color:var(--white)">معرض الجزائر السياحي 2025</span></div>
+    <div class="sum-row"><span>نوع التذكرة</span><span style="color:var(--white)" id="sumTicket">تذكرة يومية</span></div>
+    <div class="sum-row"><span>رسوم الخدمة</span><span style="color:var(--white)">0 دج</span></div>
+    <div class="sum-row total"><span>الإجمالي</span><span id="sumTotal">500 دج</span></div>
+  </div>
+
+  <h3 style="font-size:.85rem;font-weight:700;margin-bottom:.7rem;color:var(--gold2);">اختر طريقة الدفع</h3>
+  <div class="pm-grid">
+    <div class="pm sel" data-pm="cib" onclick="selPM(this)"><span class="pm-icon">💳</span><div class="pm-name">CIB</div></div>
+    <div class="pm" data-pm="baridi" onclick="selPM(this)"><span class="pm-icon">📱</span><div class="pm-name">Baridimob</div></div>
+    <div class="pm" data-pm="cash" onclick="selPM(this)"><span class="pm-icon">💵</span><div class="pm-name">عند الدخول</div></div>
+  </div>
+
+  <!-- card details (shown for CIB) -->
+  <div class="card-fields show" id="cardFields"><p style="font-size:.82rem;opacity:.8;margin:.4rem 0 1rem">الدفع الإلكتروني غير متاح بعد في هذه النسخة، ولا تُجمع أي بيانات بطاقة.</p></div>
+
+  <div class="fg">
+    <label>البريد الإلكتروني (لإرسال التذكرة) *</label>
+    <input class="fi" id="pv-email" type="email" placeholder="you@example.com">
+  </div>
+  <div class="fg">
+    <label>الاسم الكامل *</label>
+    <input class="fi" id="pv-name" placeholder="مثال: محمد بن أحمد">
+  </div>
+
+  <div class="msg" id="paymentMsg"></div>
+  <button class="btn-gold" id="payBtn" onclick="doPayment()">🔒 ادفع الآن — <span id="payAmount">500 دج</span></button>
+  <button class="btn-outline" onclick="goScreen('paidGate')">→ رجوع لاختيار التذكرة</button>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════
+  ④ TICKET / SUCCESS SCREEN
+═══════════════════════════════════ -->
+<div id="successGate" class="screen">
+<div class="gate-box">
+  <div class="ticket-card">
+    <div class="ticket-top">
+      <div class="ticket-check" id="successIcon">🎉</div>
+      <div class="ticket-status" id="successTitle">تم تأكيد دخولك!</div>
+      <div class="ticket-sub" id="successSub">يمكنك الآن دخول المعرض والتجول بحرية</div>
+    </div>
+    <div class="ticket-bottom">
+      <div class="qr-box">▦▦▦<br>QR CODE<br>▦▦▦</div>
+      <div class="tk-row"><span>المعرض</span><span id="tk-expo">—</span></div>
+      <div class="tk-row"><span>الاسم</span><span id="tk-name">—</span></div>
+      <div class="tk-row"><span>نوع الدخول</span><span id="tk-type">—</span></div>
+      <div class="tk-row"><span>رقم التذكرة</span><span id="tk-id">—</span></div>
+      <div class="tk-row"><span>صالحة حتى</span><span id="tk-valid">—</span></div>
+    </div>
+  </div>
+  <button class="btn-gold" onclick="window.open('expo3d.html','_blank')">🏛️ ادخل المعرض الآن</button>
+  <button class="btn-outline" onclick="toast('إرسال التذكرة بالبريد غير متاح بعد')">📧 إرسال نسخة للبريد</button>
+  <button class="btn-outline" onclick="resetAll()">← رجوع للبداية</button>
+</div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+let selectedTicket={name:'تذكرة يومية',price:500};
+let selectedPM='cib';
+
+// ══════════════════════════════════════
+// DEMO MODE SWITCH
+// ══════════════════════════════════════
+function switchDemo(){
+  const mode=document.getElementById('demoMode').value;
+  goScreen(mode==='free'?'freeGate':'paidGate');
+}
+
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════
+// FREE ENTRY
+// ══════════════════════════════════════
+async function doFreeEntry(){
+  const name=document.getElementById('fv-name').value.trim();
+  const email=document.getElementById('fv-email').value.trim();
+  const terms=document.getElementById('fv-terms').checked;
+  const btn=document.getElementById('freeBtn');
+
+  if(!name){showMsg('freeMsg','err','الاسم مطلوب');return;}
+  if(!email||!email.includes('@')){showMsg('freeMsg','err','البريد الإلكتروني غير صحيح');return;}
+  if(!terms){showMsg('freeMsg','err','يجب الموافقة على الشروط');return;}
+
+  btn.disabled=true;btn.innerHTML='جاري التسجيل... <span class="spin"></span>';
+  await sleep(1300);
+
+  document.getElementById('tk-expo').textContent='معرض الصناعة الجزائري 2025';
+  document.getElementById('tk-name').textContent=name;
+  document.getElementById('tk-type').textContent='دخول مجاني';
+  document.getElementById('tk-id').textContent='#VIS-'+Math.floor(Math.random()*90000+10000);
+  document.getElementById('tk-valid').textContent='30 يونيو 2025';
+  document.getElementById('successIcon').textContent='🎉';
+  document.getElementById('successTitle').textContent='تم تسجيلك بنجاح!';
+  document.getElementById('successSub').textContent='يمكنك الآن دخول المعرض والتجول بحرية';
+
+  goScreen('successGate');
+  btn.disabled=false;btn.innerHTML='🚀 دخول المعرض الآن';
+}
+
+// ══════════════════════════════════════
+// TICKET SELECTION
+// ══════════════════════════════════════
+function selTicket(el){
+  document.querySelectorAll('.ticket').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedTicket={name:el.dataset.name,price:parseInt(el.dataset.price)};
+}
+function goPayment(){
+  document.getElementById('sumTicket').textContent=selectedTicket.name;
+  document.getElementById('sumTotal').textContent=selectedTicket.price.toLocaleString('ar')+' دج';
+  document.getElementById('payAmount').textContent=selectedTicket.price.toLocaleString('ar')+' دج';
+  goScreen('paymentGate');
+}
+
+// ══════════════════════════════════════
+// PAYMENT METHOD
+// ══════════════════════════════════════
+function selPM(el){
+  document.querySelectorAll('.pm').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');
+  selectedPM=el.dataset.pm;
+  document.getElementById('cardFields').classList.toggle('show', selectedPM!=='cash');
+}
+
+// ══════════════════════════════════════
+// PROCESS PAYMENT
+// ══════════════════════════════════════
+async function doPayment(){
+  const name=document.getElementById('pv-name').value.trim();
+  const email=document.getElementById('pv-email').value.trim();
+  const btn=document.getElementById('payBtn');
+
+  if(!name){showMsg('paymentMsg','err','الاسم مطلوب');return;}
+  if(!email||!email.includes('@')){showMsg('paymentMsg','err','البريد الإلكتروني غير صحيح');return;}
+
+  btn.disabled=true;
+  btn.innerHTML = selectedPM==='cash'
+    ? 'جاري الحجز... <span class="spin"></span>'
+    : 'جاري معالجة الدفع... <span class="spin"></span>';
+  await sleep(2000);
+
+  document.getElementById('tk-expo').textContent='معرض الجزائر السياحي 2025';
+  document.getElementById('tk-name').textContent=name;
+  document.getElementById('tk-type').textContent=selectedTicket.name+' — '+selectedTicket.price.toLocaleString('ar')+' دج';
+  document.getElementById('tk-id').textContent='#TKT-'+Math.floor(Math.random()*90000+10000);
+  document.getElementById('tk-valid').textContent='30 يوليو 2025';
+
+  if(selectedPM==='cash'){
+    document.getElementById('successIcon').textContent='⏳';
+    document.getElementById('successTitle').textContent='تم حجز تذكرتك!';
+    document.getElementById('successSub').textContent='يرجى الدفع نقداً عند الدخول للمعرض';
+  } else {
+    document.getElementById('successIcon').textContent='✅';
+    document.getElementById('successTitle').textContent='تم الدفع بنجاح!';
+    document.getElementById('successSub').textContent='تذكرتك جاهزة — استمتع بالمعرض';
+  }
+
+  goScreen('successGate');
+  btn.disabled=false;
+}
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+function resetAll(){
+  document.getElementById('fv-name').value='';
+  document.getElementById('fv-email').value='';
+  document.getElementById('fv-phone').value='';
+  document.getElementById('fv-terms').checked=false;
+  document.getElementById('pv-name').value='';
+  document.getElementById('pv-email').value='';
+  switchDemo();
+}
+function showMsg(id,type,txt){
+  const el=document.getElementById(id);
+  el.className='msg '+type;el.textContent=txt;
+}
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// card number formatting
+document.getElementById('cardNum')?.addEventListener('input',function(e){
+  let v=e.target.value.replace(/\D/g,'').slice(0,16);
+  e.target.value=v.replace(/(\d{4})(?=\d)/g,'$1 ');
+});
+</script>
+<nav class="ev-nav">
+<a href="index.html">🌐 <span class="ev-lbl">الرئيسية</span></a>
+<a href="app.html">🔐 <span class="ev-lbl">الدخول</span></a>
+<a href="visitor.html" class="active">🎫 <span class="ev-lbl">بوابة الزوار</span></a>
+<a href="expo3d.html">🏛️ <span class="ev-lbl">المعرض 3D</span></a>
+<a href="features.html">✨ <span class="ev-lbl">الميزات</span></a>
+</nav>
+</body>
+</html>

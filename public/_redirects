@@ -1,0 +1,6 @@
+/legacy/*      /exhibitions  301
+/expo3d.html   /exhibitions  301
+/visitor.html  /exhibitions  301
+/app.html      /login        301
+/features.html /product      301
+/*             /index.html   200

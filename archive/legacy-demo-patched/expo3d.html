@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Goggle — المعرض الافتراضي ثلاثي الأبعاد</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:#000; overflow:hidden; font-family:'Cairo',sans-serif; direction:rtl; }
+
+canvas { display:block; width:100vw; height:100vh; }
+
+/* ── HUD ── */
+#hud {
+  position:fixed; inset:0; pointer-events:none; z-index:10;
+}
+
+/* Top bar */
+#topbar {
+  position:fixed; top:0; left:0; right:0;
+  background:linear-gradient(180deg,rgba(0,0,0,0.8) 0%,transparent 100%);
+  padding:1rem 1.5rem;
+  display:flex; align-items:center; justify-content:space-between;
+  pointer-events:all;
+}
+.expo-title { font-size:1.1rem; font-weight:700; color:#fff; }
+.expo-title span { color:#c9a84c; }
+.top-btns { display:flex; gap:0.7rem; }
+.top-btn {
+  padding:0.4rem 1rem; border-radius:8px; border:none; cursor:pointer;
+  font-family:'Cairo',sans-serif; font-size:0.82rem; font-weight:600;
+  backdrop-filter:blur(10px); transition:all 0.2s;
+}
+.btn-exit { background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); }
+.btn-exit:hover { background:rgba(255,255,255,0.2); }
+.btn-map  { background:rgba(201,168,76,0.2); color:#c9a84c; border:1px solid rgba(201,168,76,0.4); }
+.btn-map:hover { background:rgba(201,168,76,0.35); }
+
+/* Crosshair */
+#crosshair {
+  position:fixed; top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  width:20px; height:20px; pointer-events:none;
+}
+#crosshair::before,#crosshair::after {
+  content:''; position:absolute; background:rgba(255,255,255,0.7); border-radius:2px;
+}
+#crosshair::before { width:2px; height:100%; left:50%; transform:translateX(-50%); }
+#crosshair::after  { width:100%; height:2px; top:50%; transform:translateY(-50%); }
+
+/* Controls hint */
+#controls-hint {
+  position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,0.6); border:1px solid rgba(255,255,255,0.1);
+  backdrop-filter:blur(10px); border-radius:12px;
+  padding:0.7rem 1.5rem; display:flex; gap:1.5rem; align-items:center;
+  pointer-events:none; transition:opacity 0.5s;
+}
+.hint-item { display:flex; align-items:center; gap:0.4rem; font-size:0.78rem; color:rgba(255,255,255,0.7); }
+.key {
+  background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3);
+  border-radius:5px; padding:0.15rem 0.4rem; font-size:0.7rem; color:#fff; font-family:monospace;
+}
+
+/* Booth info panel */
+#booth-panel {
+  position:fixed; left:1.5rem; top:50%; transform:translateY(-50%);
+  width:260px; background:rgba(10,15,46,0.92); border:1px solid rgba(201,168,76,0.3);
+  border-radius:16px; padding:1.5rem; backdrop-filter:blur(20px);
+  pointer-events:all; transition:all 0.4s; opacity:0; transform:translateY(-50%) translateX(-280px);
+}
+#booth-panel.visible { opacity:1; transform:translateY(-50%) translateX(0); }
+.panel-icon { font-size:2.5rem; margin-bottom:0.8rem; display:block; }
+.panel-name { font-size:1rem; font-weight:700; color:#fff; margin-bottom:0.3rem; }
+.panel-company { font-size:0.82rem; color:#c9a84c; margin-bottom:0.8rem; }
+.panel-desc { font-size:0.8rem; color:rgba(255,255,255,0.6); line-height:1.6; margin-bottom:1rem; }
+.panel-tags { display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1rem; }
+.panel-tag { background:rgba(201,168,76,0.1); border:1px solid rgba(201,168,76,0.2); border-radius:20px; padding:0.2rem 0.6rem; font-size:0.72rem; color:#c9a84c; }
+.panel-stat { display:flex; justify-content:space-between; margin-bottom:0.5rem; }
+.panel-stat span:first-child { color:rgba(255,255,255,0.5); font-size:0.78rem; }
+.panel-stat span:last-child  { color:#fff; font-size:0.78rem; font-weight:700; }
+.panel-btn {
+  width:100%; padding:0.65rem; border-radius:8px; border:none; cursor:pointer;
+  font-family:'Cairo',sans-serif; font-size:0.85rem; font-weight:700; margin-top:0.3rem;
+  transition:all 0.2s;
+}
+.panel-btn-primary { background:linear-gradient(135deg,#c9a84c,#e8c76a); color:#0a0f2e; }
+.panel-btn-primary:hover { filter:brightness(1.1); }
+.panel-btn-secondary { background:rgba(255,255,255,0.07); color:#fff; margin-top:0.5rem; border:1px solid rgba(255,255,255,0.15); }
+.panel-btn-secondary:hover { background:rgba(255,255,255,0.12); }
+
+/* Minimap */
+#minimap {
+  position:fixed; bottom:1.5rem; right:1.5rem;
+  width:130px; height:130px;
+  background:rgba(0,0,0,0.7); border:1px solid rgba(201,168,76,0.3);
+  border-radius:10px; overflow:hidden; pointer-events:none;
+}
+#minimap canvas { width:100%; height:100%; }
+.minimap-label { position:absolute; bottom:4px; left:50%; transform:translateX(-50%); font-size:0.62rem; color:rgba(255,255,255,0.4); white-space:nowrap; }
+
+/* Visitor counter */
+#visitor-count {
+  position:fixed; top:4.5rem; right:1.5rem;
+  background:rgba(0,0,0,0.6); border:1px solid rgba(0,200,83,0.3);
+  border-radius:10px; padding:0.5rem 0.9rem;
+  display:flex; align-items:center; gap:0.5rem;
+  font-size:0.8rem; backdrop-filter:blur(10px);
+}
+.live-dot { width:7px; height:7px; background:#00c853; border-radius:50%; animation:livePulse 2s infinite; }
+@keyframes livePulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.5;transform:scale(1.3);} }
+
+/* Lock screen */
+#lockscreen {
+  position:fixed; inset:0; z-index:100;
+  background:rgba(0,0,0,0.85); backdrop-filter:blur(8px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:1rem; pointer-events:all;
+}
+#lockscreen h2 { font-size:1.4rem; color:#fff; font-weight:700; }
+#lockscreen p  { color:rgba(255,255,255,0.5); font-size:0.9rem; }
+.enter-btn {
+  background:linear-gradient(135deg,#c9a84c,#e8c76a);
+  color:#0a0f2e; border:none; border-radius:12px;
+  padding:0.9rem 2.5rem; font-size:1rem; font-weight:700;
+  cursor:pointer; font-family:'Cairo',sans-serif;
+  transition:all 0.3s; margin-top:0.5rem;
+  box-shadow:0 8px 25px rgba(201,168,76,0.35);
+}
+.enter-btn:hover { transform:translateY(-2px); box-shadow:0 15px 35px rgba(201,168,76,0.5); }
+.expo-logo-big { font-size:3.5rem; margin-bottom:0.5rem; }
+.mobile-notice { font-size:0.75rem; color:rgba(255,255,255,0.3); text-align:center; max-width:280px; margin-top:0.5rem; }
+
+/* Loading */
+#loader {
+  position:fixed; inset:0; z-index:200;
+  background:#0a0f2e; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:1rem;
+}
+.loader-bar-wrap { width:200px; height:4px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden; }
+.loader-bar { height:100%; background:linear-gradient(90deg,#c9a84c,#e8c76a); border-radius:2px; width:0%; transition:width 0.1s; }
+.loader-text { font-size:0.85rem; color:rgba(255,255,255,0.5); }
+
+/* Toast */
+#toast3d {
+  position:fixed; top:5rem; left:50%; transform:translateX(-50%) translateY(-80px);
+  background:rgba(10,15,46,0.95); border:1px solid rgba(201,168,76,0.4);
+  border-radius:10px; padding:0.7rem 1.5rem; font-size:0.88rem;
+  pointer-events:none; transition:transform 0.3s; z-index:50;
+  backdrop-filter:blur(10px);
+}
+#toast3d.show { transform:translateX(-50%) translateY(0); }
+
+/* Mobile joystick */
+#joystick-zone {
+  position:fixed; bottom:5rem; left:1rem;
+  width:120px; height:120px;
+  pointer-events:all; display:none;
+}
+@media(max-width:768px) { #joystick-zone { display:block; } #controls-hint { display:none; } }
+#joystick-base {
+  width:100px; height:100px; border-radius:50%;
+  background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.2);
+  position:absolute; top:10px; left:10px;
+  display:flex; align-items:center; justify-content:center;
+}
+#joystick-stick {
+  width:40px; height:40px; border-radius:50%;
+  background:rgba(201,168,76,0.6); border:2px solid rgba(201,168,76,0.9);
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  transition:transform 0.05s;
+}
+</style>
+
+
+<style>
+.ev-nav{
+  position:fixed !important;bottom:1.2rem !important;left:50% !important;right:auto !important;
+  top:auto !important;transform:translateX(-50%) !important;z-index:99999 !important;
+  background:rgba(10,15,46,0.96) !important;border:1px solid rgba(201,168,76,0.4) !important;
+  border-radius:50px !important;padding:.45rem !important;display:flex !important;
+  flex-direction:row !important;gap:.3rem !important;backdrop-filter:blur(20px) !important;
+  box-shadow:0 8px 32px rgba(0,0,0,.5) !important;width:auto !important;max-width:95vw !important;
+  min-width:unset !important;height:auto !important;margin:0 !important;align-items:center !important;
+  flex-wrap:wrap;justify-content:center;
+}
+.ev-nav a{
+  padding:.45rem .8rem !important;border-radius:40px !important;text-decoration:none !important;
+  font-family:'Cairo',sans-serif !important;font-size:.74rem !important;font-weight:600 !important;
+  color:rgba(255,255,255,.65) !important;transition:all .2s !important;white-space:nowrap !important;
+  display:inline-flex !important;align-items:center !important;gap:.3rem !important;
+  line-height:1 !important;width:auto !important;
+}
+.ev-nav a:hover{background:rgba(201,168,76,.15) !important;color:#e8c76a !important;}
+.ev-nav a.active{background:linear-gradient(135deg,#c9a84c,#e8c76a) !important;color:#0a0f2e !important;}
+@media(max-width:700px){
+  .ev-nav{bottom:.7rem !important;padding:.3rem !important;max-width:92vw !important;}
+  .ev-nav a{padding:.3rem .5rem !important;font-size:.65rem !important;}
+  .ev-lbl{display:none !important;}
+}
+</style>
+</head>
+<body><div role="status" style="position:fixed;top:0;left:0;right:0;z-index:100000;pointer-events:none;background:#c9a84c;color:#0a0f2e;font:600 .78rem Cairo,sans-serif;text-align:center;padding:.2rem .5rem">نسخة تجريبية — البيانات المعروضة أمثلة، ولا يُحفظ ولا يُدفع شيء فعلياً</div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="expo-logo-big">🌐</div>
+  <div style="font-size:1.2rem;font-weight:700;color:#c9a84c;font-family:'Cairo',sans-serif;">Goggle</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+  <div class="loader-text" id="loaderText">جاري تحميل المعرض...</div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div id="lockscreen" style="display:none;">
+  <div class="expo-logo-big">🏛️</div>
+  <h2>معرض الصناعة الجزائري 2025</h2>
+  <p>تجوّل في أجنحة المعرض بحرية كاملة</p>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:0.3rem;padding:0.8rem 1.5rem;background:rgba(255,255,255,0.05);border-radius:10px;border:1px solid rgba(255,255,255,0.1);">
+    <div style="font-size:0.82rem;color:rgba(255,255,255,0.5);">🖥️ حاسوب: ⬆⬇⬅➡ للتحرك | سحب الفأرة للنظر</div>
+    <div style="font-size:0.82rem;color:rgba(255,255,255,0.5);">📱 هاتف: عصا التحكم للمشي | اسحب للنظر</div>
+  </div>
+  <button class="enter-btn" onclick="enterExpo()">🚀 ادخل المعرض</button>
+  <div class="mobile-notice">للحصول على أفضل تجربة، استخدم الحاسوب في المعارض ثلاثية الأبعاد</div>
+</div>
+
+<!-- 3D CANVAS -->
+<canvas id="canvas"></canvas>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="topbar">
+    <div class="expo-title">🏛️ <span>معرض الصناعة الجزائري</span> 2025</div>
+    <div class="top-btns">
+      <button class="top-btn btn-map" onclick="showToast3d('🗺️ الخريطة: تتجول في 4 أجنحة')">🗺️ الخريطة</button>
+      <button class="top-btn btn-exit" onclick="window.location.href='index.html'">✕ خروج</button>
+    </div>
+  </div>
+
+  <div id="crosshair"></div>
+
+  <div id="visitor-count">
+    <div class="live-dot"></div>
+    <span style="color:rgba(255,255,255,0.6)">زوار الآن:</span>
+    <span style="color:#fff;font-weight:700" id="visitorNum">247</span>
+  </div>
+
+  <div id="controls-hint">
+    <div class="hint-item"><span class="key">W</span><span class="key">S</span><span class="key">A</span><span class="key">D</span> تحرك</div>
+    <div class="hint-item"><span class="key">↑↓←→</span> اتجاه</div>
+    <div class="hint-item">🖱️ سحب للنظر</div>
+    <div class="hint-item"><span class="key">E</span> تفاعل</div>
+  </div>
+</div>
+
+<!-- BOOTH PANEL -->
+<div id="booth-panel">
+  <span class="panel-icon" id="p-icon">🏭</span>
+  <div class="panel-name" id="p-name">اسم الجناح</div>
+  <div class="panel-company" id="p-company">اسم الشركة</div>
+  <div class="panel-desc" id="p-desc">وصف الجناح</div>
+  <div class="panel-tags" id="p-tags"></div>
+  <div class="panel-stat"><span>عدد الزوار</span><span id="p-visitors">—</span></div>
+  <div class="panel-stat"><span>متوسط الوقت</span><span id="p-time">—</span></div>
+  <div class="panel-stat"><span>التقييم</span><span id="p-rating">—</span></div>
+  <button class="panel-btn panel-btn-primary" onclick="showToast3d('التواصل مع العارض غير متاح بعد في هذه النسخة')">💬 تواصل مع العارض</button>
+  <button class="panel-btn panel-btn-secondary" onclick="closePanel()">✕ إغلاق</button>
+</div>
+
+<!-- MINIMAP -->
+<div id="minimap">
+  <canvas id="minimapCanvas" width="130" height="130"></canvas>
+  <div class="minimap-label">الخريطة المصغرة</div>
+</div>
+
+<!-- MOBILE JOYSTICK -->
+<div id="joystick-zone">
+  <div id="joystick-base">
+    <div id="joystick-stick"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast3d"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// LOADING
+// ══════════════════════════════════════════════
+// (fake progress loader removed: nothing is downloaded)
+
+// ══════════════════════════════════════════════
+// BOOTH DATA
+// ══════════════════════════════════════════════
+const BOOTHS = [
+  { id:0, icon:'🏭', name:'جناح المنتجات الصناعية', company:'شركة الأطلس للصناعات', desc:'نعرض أحدث منتجاتنا الصناعية بتقنيات الجيل الرابع — من آلات التعبئة إلى خطوط الإنتاج الآلية.', tags:['صناعة','تصنيع','تصدير'], visitors:'1,247', time:'5.2 دق', rating:'⭐ 4.8', color:0x1a3a7a },
+  { id:1, icon:'💻', name:'جناح التكنولوجيا والبرمجيات', company:'Algérie Tech Solutions', desc:'حلول برمجية مبتكرة للشركات الجزائرية — ERP، CRM، وأنظمة ذكاء اصطناعي محلية الصنع.', tags:['تكنولوجيا','ذكاء اصطناعي','SaaS'], visitors:'934', time:'4.1 دق', rating:'⭐ 4.9', color:0x2d1b69 },
+  { id:2, icon:'🌿', name:'جناح المنتجات الزراعية', company:'الصحراء الخضراء', desc:'أجود منتجات التمور والزيتون والأعشاب الطبية من الجنوب الجزائري — أصالة وجودة بمعايير دولية.', tags:['زراعة','عضوي','تصدير'], visitors:'782', time:'3.8 دق', rating:'⭐ 4.7', color:0x1a5c2d },
+  { id:3, icon:'🎨', name:'جناح الحرف التقليدية', company:'جمعية الحرفيين الجزائريين', desc:'روائع الحرف اليدوية الجزائرية — الطفيلة، البسط، الفضة، والنحاس من أمهر الحرفيين.', tags:['حرف','تراث','فن'], visitors:'645', time:'6.3 دق', rating:'⭐ 4.9', color:0x6b3a1f },
+];
+
+// ══════════════════════════════════════════════
+// THREE.JS SETUP
+// ══════════════════════════════════════════════
+const canvas = document.getElementById('canvas');
+const W = () => window.innerWidth;
+const H = () => window.innerHeight;
+
+// Renderer
+const renderer = new (class {
+  constructor() {
+    this.gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if(!this.gl){ document.getElementById('loader').innerHTML='<div style="padding:2rem;text-align:center;color:#fff">جهازك أو متصفحك لا يدعم WebGL، لذلك لا يمكن عرض المعرض ثلاثي الأبعاد.</div>'; throw new Error('WebGL unavailable'); }
+    this.resize();
+  }
+  resize() {
+    canvas.width  = W();
+    canvas.height = H();
+    this.gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+})();
+const gl = renderer.gl;
+
+// ── Simple WebGL 3D Engine ──
+const vs = `
+attribute vec3 a_pos;
+attribute vec3 a_norm;
+attribute vec2 a_uv;
+uniform mat4 u_mvp;
+uniform mat4 u_model;
+varying vec3 v_norm;
+varying vec3 v_world;
+varying vec2 v_uv;
+void main(){
+  vec4 w = u_model * vec4(a_pos,1.0);
+  v_world = w.xyz;
+  v_norm  = (u_model * vec4(a_norm,0.0)).xyz;
+  v_uv    = a_uv;
+  gl_Position = u_mvp * vec4(a_pos,1.0);
+}`;
+const fs = `
+precision mediump float;
+varying vec3 v_norm;
+varying vec3 v_world;
+varying vec2 v_uv;
+uniform vec3  u_color;
+uniform vec3  u_light;
+uniform float u_shine;
+uniform float u_emit;
+void main(){
+  vec3 N = normalize(v_norm);
+  vec3 L = normalize(u_light - v_world);
+  float diff = max(dot(N,L),0.0)*0.7 + 0.3;
+  float spec = pow(max(dot(reflect(-L,N),vec3(0,0,1)),0.0),16.0)*u_shine;
+  vec3 col = u_color*(diff+u_emit) + spec*0.4;
+  gl_FragColor = vec4(col,1.0);
+}`;
+
+function compile(type,src){
+  const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error('Shader: '+gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog,compile(gl.VERTEX_SHADER,vs));
+gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fs));
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw new Error('Program: '+gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+
+const loc = {
+  pos:  gl.getAttribLocation(prog,'a_pos'),
+  norm: gl.getAttribLocation(prog,'a_norm'),
+  uv:   gl.getAttribLocation(prog,'a_uv'),
+  mvp:  gl.getUniformLocation(prog,'u_mvp'),
+  model:gl.getUniformLocation(prog,'u_model'),
+  color:gl.getUniformLocation(prog,'u_color'),
+  light:gl.getUniformLocation(prog,'u_light'),
+  shine:gl.getUniformLocation(prog,'u_shine'),
+  emit: gl.getUniformLocation(prog,'u_emit'),
+};
+
+// Math
+function mat4(){return new Float32Array(16);}
+function identity(m){m.fill(0);m[0]=m[5]=m[10]=m[15]=1;return m;}
+function perspective(fov,asp,near,far){
+  const m=mat4(),f=1/Math.tan(fov/2);
+  m[0]=f/asp;m[5]=f;m[10]=(far+near)/(near-far);m[11]=-1;m[14]=2*far*near/(near-far);
+  return m;
+}
+function multiply(a,b){
+  const m=mat4();
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+    let s=0;for(let k=0;k<4;k++)s+=a[i+k*4]*b[k+j*4];m[i+j*4]=s;
+  }return m;
+}
+function translation(x,y,z){const m=identity(mat4());m[12]=x;m[13]=y;m[14]=z;return m;}
+function scale(x,y,z){const m=identity(mat4());m[0]=x;m[5]=y;m[10]=z;return m;}
+function rotY(a){
+  const m=identity(mat4()),c=Math.cos(a),s=Math.sin(a);
+  m[0]=c;m[2]=s;m[8]=-s;m[10]=c;return m;
+}
+function rotX(a){
+  const m=identity(mat4()),c=Math.cos(a),s=Math.sin(a);
+  m[5]=c;m[6]=-s;m[9]=s;m[10]=c;return m;
+}
+function lookAt(eye,at,up){
+  const z=norm(sub(eye,at)),x=norm(cross(up,z)),y=cross(z,x);
+  const m=identity(mat4());
+  m[0]=x[0];m[4]=x[1];m[8]=x[2];
+  m[1]=y[0];m[5]=y[1];m[9]=y[2];
+  m[2]=z[0];m[6]=z[1];m[10]=z[2];
+  m[12]=-dot(x,eye);m[13]=-dot(y,eye);m[14]=-dot(z,eye);
+  return m;
+}
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.sqrt(dot(a,a));return l?[a[0]/l,a[1]/l,a[2]/l]:[0,0,0];};
+
+// Buffer helper
+function makeBuffer(data){
+  const b=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,b);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  return b;
+}
+function makeIndex(data){
+  const b=gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(data),gl.STATIC_DRAW);
+  return b;
+}
+
+// Geometry: box (pos, norm, uv)
+function boxGeo(w,h,d){
+  const hw=w/2,hh=h/2,hd=d/2;
+  const verts=[
+    // front
+    -hw,-hh, hd, 0,0,1, 0,0,   hw,-hh, hd, 0,0,1, 1,0,   hw, hh, hd, 0,0,1, 1,1,  -hw, hh, hd, 0,0,1, 0,1,
+    // back
+     hw,-hh,-hd, 0,0,-1,0,0,  -hw,-hh,-hd, 0,0,-1,1,0,  -hw, hh,-hd, 0,0,-1,1,1,   hw, hh,-hd, 0,0,-1,0,1,
+    // left
+    -hw,-hh,-hd,-1,0,0, 0,0,  -hw,-hh, hd,-1,0,0, 1,0,  -hw, hh, hd,-1,0,0, 1,1,  -hw, hh,-hd,-1,0,0, 0,1,
+    // right
+     hw,-hh, hd, 1,0,0, 0,0,   hw,-hh,-hd, 1,0,0, 1,0,   hw, hh,-hd, 1,0,0, 1,1,   hw, hh, hd, 1,0,0, 0,1,
+    // top
+    -hw, hh, hd, 0,1,0, 0,0,   hw, hh, hd, 0,1,0, 1,0,   hw, hh,-hd, 0,1,0, 1,1,  -hw, hh,-hd, 0,1,0, 0,1,
+    // bottom
+    -hw,-hh,-hd, 0,-1,0,0,0,   hw,-hh,-hd, 0,-1,0,1,0,   hw,-hh, hd, 0,-1,0,1,1,  -hw,-hh, hd, 0,-1,0,0,1,
+  ];
+  const idx=[];
+  for(let f=0;f<6;f++){const b=f*4;idx.push(b,b+1,b+2,b,b+2,b+3);}
+  return {vb:makeBuffer(verts),ib:makeIndex(idx),count:36,stride:8};
+}
+
+// Draw mesh
+function draw(geo,mvp,model,r,g,b,shine=0.3,emit=0){
+  const {vb,ib,count,stride}=geo;
+  gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+  const s=stride*4;
+  gl.enableVertexAttribArray(loc.pos);  gl.vertexAttribPointer(loc.pos, 3,gl.FLOAT,false,s,0);
+  gl.enableVertexAttribArray(loc.norm); gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,s,12);
+  gl.enableVertexAttribArray(loc.uv);   gl.vertexAttribPointer(loc.uv,  2,gl.FLOAT,false,s,24);
+  gl.uniformMatrix4fv(loc.mvp,  false,mvp);
+  gl.uniformMatrix4fv(loc.model,false,model);
+  gl.uniform3f(loc.color,r,g,b);
+  gl.uniform3f(loc.light,0,6,0);
+  gl.uniform1f(loc.shine,shine);
+  gl.uniform1f(loc.emit,emit);
+  gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);
+}
+
+// Precompute geometries
+const geoFloor  = boxGeo(40,0.2,30);
+const geoCeil   = boxGeo(40,0.2,30);
+const geoWall   = boxGeo(40,0.2,8);
+const geoWallS  = boxGeo(0.2,8,30);
+const geoBooth  = boxGeo(4,3,3);
+const geoRoof   = boxGeo(4.2,0.2,0.3);
+const geoSign   = boxGeo(3,0.8,0.05);
+const geoPillar = boxGeo(0.3,8,0.3);
+const geoLight  = boxGeo(0.5,0.1,0.5);
+const geoCarpet = boxGeo(3.8,0.05,2.8);
+const geoGridTile = boxGeo(5.8,0.02,5.8); // created once; it was re-created every frame (GPU buffer leak)
+
+// ══════════════════════════════════════════════
+// CAMERA & PLAYER
+// ══════════════════════════════════════════════
+const cam = { x:0, y:1.7, z:10, yaw:0, pitch:0 };
+const keys = {};
+let locked = false;
+let activeBoothId = -1;
+
+// Booth positions
+const boothPos = [
+  {x:-12, z:2},  // left front
+  {x: -4, z:2},  // center-left front
+  {x:  4, z:2},  // center-right front
+  {x: 12, z:2},  // right front
+];
+
+function enterExpo(){
+  document.getElementById('lockscreen').style.display='none';
+  canvas.requestPointerLock = canvas.requestPointerLock||canvas.mozRequestPointerLock||canvas.webkitRequestPointerLock;
+  locked = true;
+  animLoop();
+  
+}
+
+// Pointer lock
+document.addEventListener('pointerlockchange', ()=>{
+  locked = !!document.pointerLockElement;
+});
+canvas.addEventListener('click', ()=>{
+  if(document.getElementById('lockscreen').style.display==='none' &&
+     !document.getElementById('booth-panel').classList.contains('visible')){
+    canvas.requestPointerLock();
+  }
+});
+document.addEventListener('mousemove', e=>{
+  if(!locked) return;
+  cam.yaw   -= e.movementX * 0.002;
+  cam.pitch -= e.movementY * 0.002;
+  cam.pitch  = Math.max(-1.0, Math.min(0.8, cam.pitch));
+});
+document.addEventListener('keydown', e=>{ keys[e.code]=true;
+  if(e.code==='KeyE') tryInteract();
+  if(e.code==='Escape') { closePanel(); document.exitPointerLock && document.exitPointerLock(); }
+});
+document.addEventListener('keyup',  e=>{ keys[e.code]=false; });
+
+// ══════════════════════════════════════════════
+// MOVEMENT
+// ══════════════════════════════════════════════
+function move(dt){
+  const sp = 4.5;
+  let dx=0,dz=0;
+  if(keys['KeyW']||keys['ArrowUp'])    { dx+=Math.sin(cam.yaw); dz-=Math.cos(cam.yaw); }
+  if(keys['KeyS']||keys['ArrowDown'])  { dx-=Math.sin(cam.yaw); dz+=Math.cos(cam.yaw); }
+  if(keys['KeyA']||keys['ArrowLeft'])  { dx-=Math.cos(cam.yaw); dz-=Math.sin(cam.yaw); }
+  if(keys['KeyD']||keys['ArrowRight']) { dx+=Math.cos(cam.yaw); dz+=Math.sin(cam.yaw); }
+
+  // Joystick
+  dx += joyDir.x * Math.cos(cam.yaw) + joyDir.y * Math.sin(cam.yaw);
+  dz += joyDir.y * Math.cos(cam.yaw) - joyDir.x * Math.sin(cam.yaw);
+
+  const len = Math.sqrt(dx*dx+dz*dz);
+  if(len>0){ dx/=len; dz/=len; }
+
+  const nx = cam.x + dx*sp*dt;
+  const nz = cam.z + dz*sp*dt;
+
+  // Wall collision
+  if(nx > -19 && nx < 19) cam.x = nx;
+  if(nz > -14 && nz < 14) cam.z = nz;
+
+  // Booth collision
+  boothPos.forEach(b=>{
+    const bx=b.x, bz=b.z;
+    if(Math.abs(cam.x-bx)<2.5 && Math.abs(cam.z-bz)<2.5){
+      // push out
+      const ox=cam.x-bx, oz=cam.z-bz;
+      if(Math.abs(ox)>Math.abs(oz)){ cam.x=bx+(ox>0?2.5:-2.5); }
+      else { cam.z=bz+(oz>0?2.5:-2.5); }
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+// INTERACTION
+// ══════════════════════════════════════════════
+function tryInteract(){
+  let closest=-1, minD=5;
+  boothPos.forEach((b,i)=>{
+    const d=Math.sqrt((cam.x-b.x)**2+(cam.z-b.z)**2);
+    if(d<minD){minD=d;closest=i;}
+  });
+  if(closest>=0) openPanel(closest);
+  else showToast3d('اقترب من جناح واضغط E للتفاعل');
+}
+
+function openPanel(id){
+  const b=BOOTHS[id]; activeBoothId=id;
+  document.getElementById('p-icon').textContent=b.icon;
+  document.getElementById('p-name').textContent=b.name;
+  document.getElementById('p-company').textContent=b.company;
+  document.getElementById('p-desc').textContent=b.desc;
+  document.getElementById('p-visitors').textContent=b.visitors;
+  document.getElementById('p-time').textContent=b.time;
+  document.getElementById('p-rating').textContent=b.rating;
+  const tags=document.getElementById('p-tags');
+  tags.innerHTML=b.tags.map(t=>`<span class="panel-tag">${t}</span>`).join('');
+  document.getElementById('booth-panel').classList.add('visible');
+  document.exitPointerLock&&document.exitPointerLock(); locked=false;
+}
+function closePanel(){
+  document.getElementById('booth-panel').classList.remove('visible');
+  activeBoothId=-1;
+}
+
+// Auto-open when near
+function checkProximity(){
+  boothPos.forEach((b,i)=>{
+    const d=Math.sqrt((cam.x-b.x)**2+(cam.z-b.z)**2);
+    if(d<3.5 && activeBoothId===-1){
+      showToast3d(`اضغط E للتفاعل مع ${BOOTHS[i].name}`);
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════
+const proj = perspective(Math.PI/3, W()/H(), 0.1, 100);
+
+function hexRgb(h){ return [(h>>16&255)/255,(h>>8&255)/255,(h&255)/255]; }
+
+function drawScene(t){
+  const view = lookAt([cam.x,cam.y,cam.z],
+    [cam.x+Math.sin(cam.yaw)*Math.cos(cam.pitch),
+     cam.y+Math.sin(cam.pitch),
+     cam.z-Math.cos(cam.yaw)*Math.cos(cam.pitch)],
+    [0,1,0]);
+  const vp = multiply(proj, view);
+
+  function mvp(model){ return multiply(vp, model); }
+
+  // ── FLOOR ──
+  const floorM = translation(0,-0.1,0);
+  draw(geoFloor, mvp(floorM), floorM, 0.14,0.16,0.22);
+
+  // ── CEILING ──
+  const ceilM = translation(0,7,0);
+  draw(geoCeil, mvp(ceilM), ceilM, 0.08,0.09,0.14);
+
+  // ── WALLS ──
+  const wFront = multiply(translation(0,4,-15), scale(1,1,1));
+  draw(geoWall, mvp(wFront), wFront, 0.10,0.12,0.20);
+  const wBack  = multiply(translation(0,4, 15), scale(1,1,1));
+  draw(geoWall, mvp(wBack), wBack, 0.10,0.12,0.20);
+  const wLeft  = multiply(translation(-20,4,0), scale(1,1,1));
+  draw(geoWallS, mvp(wLeft), wLeft, 0.12,0.14,0.22);
+  const wRight = multiply(translation( 20,4,0), scale(1,1,1));
+  draw(geoWallS, mvp(wRight), wRight, 0.12,0.14,0.22);
+
+  // ── PILLARS ──
+  [[-15,-13],[-15,13],[15,-13],[15,13],[-5,-13],[-5,13],[5,-13],[5,13]].forEach(([px,pz])=>{
+    const pm = multiply(translation(px,4,pz), scale(1,1,1));
+    draw(geoPillar, mvp(pm), pm, 0.55,0.43,0.25, 0.5);
+  });
+
+  // ── CEILING LIGHTS ──
+  const lt = 0.5+0.5*Math.sin(t*2);
+  [[-10,5,0],[0,5,0],[10,5,0],[-10,5,-8],[0,5,-8],[10,5,-8]].forEach(([lx,ly,lz])=>{
+    const lm = translation(lx,ly,lz);
+    draw(geoLight, mvp(lm), lm, 0.9,0.85,0.7, 0, 0.4+lt*0.15);
+  });
+
+  // ── CARPET RUNNER ──
+  const carpet = multiply(translation(0,0.12,0), scale(1,1,1));
+  draw(geoCarpet, mvp(multiply(translation(0,0.12,0),scale(0.9,1,9))), multiply(translation(0,0.12,0),scale(0.9,1,9)), 0.4,0.12,0.08);
+
+  // ── BOOTHS ──
+  boothPos.forEach((b,i)=>{
+    const info = BOOTHS[i];
+    const [r,g,bv] = hexRgb(info.color);
+    const near = Math.sqrt((cam.x-b.x)**2+(cam.z-b.z)**2) < 4;
+    const glow = near ? 0.12 : 0;
+
+    // booth body
+    const bm = translation(b.x, 1.5, b.z);
+    draw(geoBooth, mvp(bm), bm, r+glow,g+glow,bv+glow, 0.4, glow*2);
+
+    // carpet inside booth
+    const bcm = translation(b.x, 0.18, b.z+0.5);
+    draw(geoCarpet, mvp(bcm), bcm, r*0.6,g*0.6,bv*0.6);
+
+    // roof strip (gold)
+    const rm = translation(b.x, 3.1, b.z);
+    draw(geoRoof, mvp(rm), rm, 0.78,0.66,0.30, 0.8, 0.05);
+
+    // sign
+    const wave = Math.sin(t*1.5+i)*0.03;
+    const sm = translation(b.x, 3.0+wave, b.z-1.55);
+    draw(geoSign, mvp(sm), sm, r*0.5+0.15, g*0.5+0.1, bv*0.5+0.1, 0.3, 0.08);
+  });
+
+  // ── FLOOR GRID (decorative boxes) ──
+  for(let gx=-18;gx<=18;gx+=6){
+    for(let gz=-12;gz<=12;gz+=6){
+      const gm = translation(gx, 0.01, gz);
+      draw(geoGridTile, mvp(gm), gm, 0.16,0.18,0.26);
+    }
+  }
+}
+
+// ══════════════════════════════════════════════
+// MINIMAP
+// ══════════════════════════════════════════════
+const mmCanvas = document.getElementById('minimapCanvas');
+const mmCtx    = mmCanvas.getContext('2d');
+function drawMinimap(){
+  mmCtx.clearRect(0,0,130,130);
+  mmCtx.fillStyle='rgba(0,0,0,0.7)';mmCtx.fillRect(0,0,130,130);
+  // hall outline
+  mmCtx.strokeStyle='rgba(201,168,76,0.4)';mmCtx.lineWidth=1;
+  mmCtx.strokeRect(5,5,120,120);
+  // booths
+  boothPos.forEach((b,i)=>{
+    const mx=(b.x+20)/40*120+5, mz=(b.z+15)/30*120+5;
+    const info=BOOTHS[i];
+    mmCtx.fillStyle=`#${info.color.toString(16).padStart(6,'0')}88`;
+    mmCtx.fillRect(mx-8,mz-8,16,16);
+    mmCtx.strokeStyle='rgba(201,168,76,0.6)';mmCtx.lineWidth=1;
+    mmCtx.strokeRect(mx-8,mz-8,16,16);
+  });
+  // player
+  const px=(cam.x+20)/40*120+5, pz=(cam.z+15)/30*120+5;
+  mmCtx.save();mmCtx.translate(px,pz);mmCtx.rotate(cam.yaw);
+  mmCtx.fillStyle='#00d4ff';
+  mmCtx.beginPath();mmCtx.moveTo(0,-6);mmCtx.lineTo(4,4);mmCtx.lineTo(-4,4);mmCtx.closePath();
+  mmCtx.fill();mmCtx.restore();
+}
+
+// ══════════════════════════════════════════════
+// ANIM LOOP
+// ══════════════════════════════════════════════
+let last=0, lastProx=0;
+function animLoop(ts=0){
+  const dt=Math.min((ts-last)/1000, 0.05); last=ts;
+  move(dt);
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+  gl.clearColor(0.03,0.04,0.10,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  drawScene(ts/1000);
+  drawMinimap();
+  if(ts-lastProx>1200){ lastProx=ts; checkProximity(); }
+  requestAnimationFrame(animLoop);
+}
+
+// ══════════════════════════════════════════════
+// VISITOR COUNTER
+// ══════════════════════════════════════════════
+function startVisitorCounter(){
+  setInterval(()=>{
+    const el=document.getElementById('visitorNum');
+    let v=parseInt(el.textContent.replace(',',''));
+    v+=Math.random()>0.5?1:-1;v=Math.max(200,Math.min(350,v));
+    el.textContent=v.toLocaleString('ar');
+  },3000);
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+let toastTimer;
+function showToast3d(msg){
+  const t=document.getElementById('toast3d');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ══════════════════════════════════════════════
+// MOBILE TOUCH / JOYSTICK
+// ══════════════════════════════════════════════
+const joyDir={x:0,y:0};
+const stick=document.getElementById('joystick-stick');
+const joyBase=document.getElementById('joystick-base');
+let joyActive=false, joyStart={x:0,y:0};
+
+joyBase.addEventListener('touchstart',e=>{
+  e.preventDefault(); joyActive=true;
+  joyStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:false});
+document.addEventListener('touchmove',e=>{
+  if(!joyActive)return; e.preventDefault();
+  const dx=e.touches[0].clientX-joyStart.x;
+  const dy=e.touches[0].clientY-joyStart.y;
+  const len=Math.sqrt(dx*dx+dy*dy);
+  const r=35, clamped=Math.min(len,r);
+  joyDir.x=dx/len*(clamped/r)||0;
+  joyDir.y=dy/len*(clamped/r)||0;
+  stick.style.transform=`translate(calc(-50% + ${dx/len*clamped}px), calc(-50% + ${dy/len*clamped}px))`;
+},{passive:false});
+document.addEventListener('touchend',()=>{
+  joyActive=false; joyDir.x=0; joyDir.y=0;
+  stick.style.transform='translate(-50%,-50%)';
+});
+
+// Touch look
+let touchLook={active:false,x:0,y:0};
+canvas.addEventListener('touchstart',e=>{
+  if(e.target===joyBase||e.target===stick)return;
+  touchLook={active:true,x:e.touches[0].clientX,y:e.touches[0].clientY};
+});
+canvas.addEventListener('touchmove',e=>{
+  if(!touchLook.active)return;
+  const dx=e.touches[0].clientX-touchLook.x;
+  const dy=e.touches[0].clientY-touchLook.y;
+  cam.yaw  -=dx*0.004; cam.pitch-=dy*0.004;
+  cam.pitch=Math.max(-0.9,Math.min(0.7,cam.pitch));
+  touchLook.x=e.touches[0].clientX; touchLook.y=e.touches[0].clientY;
+});
+canvas.addEventListener('touchend',()=>touchLook.active=false);
+
+// Resize
+window.addEventListener('resize',()=>{
+  canvas.width=W(); canvas.height=H();
+  gl.viewport(0,0,W(),H());
+  proj.set(perspective(Math.PI/3,W()/H(),0.1,100));
+});
+document.getElementById('visitor-count').style.display='none'; // was a random number
+document.querySelectorAll('.panel-stat').forEach(e=>e.style.display='none'); // visitors/time/rating were invented
+document.getElementById('loader').style.display='none';
+document.getElementById('lockscreen').style.display='flex';
+</script>
+
+<!-- Three.js NOT needed — pure WebGL! -->
+<nav class="ev-nav">
+<a href="index.html">🌐 <span class="ev-lbl">الرئيسية</span></a>
+<a href="app.html">🔐 <span class="ev-lbl">الدخول</span></a>
+<a href="visitor.html">🎫 <span class="ev-lbl">بوابة الزوار</span></a>
+<a href="expo3d.html" class="active">🏛️ <span class="ev-lbl">المعرض 3D</span></a>
+<a href="features.html">✨ <span class="ev-lbl">الميزات</span></a>
+</nav>
+</body>
+</html>

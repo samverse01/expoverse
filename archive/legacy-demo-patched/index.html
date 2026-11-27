@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goggle — منصة المعارض الافتراضية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a0f2e;
+    --navy2: #0d1540;
+    --blue: #1a2a7a;
+    --gold: #c9a84c;
+    --gold2: #e8c76a;
+    --gold3: #f5e0a0;
+    --cyan: #00d4ff;
+    --white: #f8f6f0;
+    --gray: #8892b0;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(201,168,76,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    overflow-x: hidden;
+    direction: rtl;
+  }
+
+  /* ── ANIMATED BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(26,42,122,0.6) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(201,168,76,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(0,212,255,0.05) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── PARTICLES ── */
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) translateX(40px); opacity: 0; }
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed;
+    top: 0; right: 0; left: 0;
+    z-index: 1000;
+    padding: 1.2rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(20px);
+    background: rgba(10,15,46,0.7);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  nav.scrolled {
+    padding: 0.8rem 4rem;
+    background: rgba(10,15,46,0.95);
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 20px rgba(201,168,76,0.4);
+  }
+  .logo-text {
+    font-size: 1.5rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--gold), var(--gold3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    right: 0;
+    width: 0;
+    height: 2px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .btn-nav {
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: var(--navy) !important;
+    padding: 0.6rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 700;
+    transition: all 0.3s !important;
+    box-shadow: 0 4px 15px rgba(201,168,76,0.3);
+  }
+  .btn-nav:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(201,168,76,0.5) !important;
+    color: var(--navy) !important;
+  }
+  .btn-nav::after { display: none !important; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+  .hero-inner { max-width: 900px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0.4rem 1.2rem;
+    font-size: 0.85rem;
+    color: var(--gold2);
+    margin-bottom: 2rem;
+    animation: fadeInDown 0.8s ease;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.8s ease 0.2s both;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .hero h1 .gold {
+    background: linear-gradient(135deg, var(--gold), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    font-size: 1.2rem;
+    color: var(--gray);
+    line-height: 1.8;
+    max-width: 650px;
+    margin: 0 auto 2.5rem;
+    animation: fadeInUp 0.8s ease 0.4s both;
+  }
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeInUp 0.8s ease 0.6s both;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: var(--navy);
+    padding: 1rem 2.5rem;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(201,168,76,0.35);
+    font-family: 'Cairo', sans-serif;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(201,168,76,0.5);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--white);
+    padding: 1rem 2.5rem;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Cairo', sans-serif;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn-secondary:hover {
+    background: var(--card);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* ── 3D EXHIBITION PREVIEW ── */
+  .expo-preview {
+    position: relative;
+    margin: 4rem auto 0;
+    max-width: 800px;
+    animation: fadeInUp 1s ease 0.8s both;
+  }
+  .expo-window {
+    background: linear-gradient(135deg, rgba(26,42,122,0.5), rgba(10,15,46,0.8));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(201,168,76,0.1);
+  }
+  .expo-window::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .window-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .window-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .window-dot:nth-child(1) { background: #ff5f57; }
+  .window-dot:nth-child(2) { background: #febc2e; }
+  .window-dot:nth-child(3) { background: #28c840; }
+  .window-url {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    padding: 0.3rem 1rem;
+    font-size: 0.8rem;
+    color: var(--gray);
+    text-align: center;
+    margin: 0 1rem;
+    direction: ltr;
+  }
+
+  /* virtual hall */
+  .virtual-hall {
+    background: linear-gradient(180deg, #0a1a3a 0%, #0d1540 100%);
+    border-radius: 12px;
+    height: 300px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  /* floor */
+  .floor {
+    position: absolute;
+    bottom: 0;
+    width: 120%;
+    height: 40%;
+    background: linear-gradient(180deg, #0f2060 0%, #0a1540 100%);
+    border-top: 2px solid rgba(201,168,76,0.3);
+    transform: perspective(400px) rotateX(10deg);
+    transform-origin: bottom center;
+  }
+  /* grid lines on floor */
+  .floor::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.1) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  /* booths */
+  .booth {
+    position: absolute;
+    bottom: 30%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: boothFloat 3s ease-in-out infinite;
+  }
+  .booth:nth-child(2) { left: 8%; animation-delay: 0s; }
+  .booth:nth-child(3) { left: 30%; animation-delay: 0.5s; }
+  .booth:nth-child(4) { left: 52%; animation-delay: 1s; }
+  .booth:nth-child(5) { left: 74%; animation-delay: 1.5s; }
+  @keyframes boothFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .booth-body {
+    width: 80px; height: 90px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+  }
+  .booth:nth-child(2) .booth-body { background: linear-gradient(135deg, #1a3a6a, #0d2050); }
+  .booth:nth-child(3) .booth-body { background: linear-gradient(135deg, #3a1a6a, #200d50); }
+  .booth:nth-child(4) .booth-body { background: linear-gradient(135deg, #1a6a3a, #0d5020); }
+  .booth:nth-child(5) .booth-body { background: linear-gradient(135deg, #6a3a1a, #50200d); }
+  .booth-body::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+  }
+  .booth-roof {
+    width: 90px; height: 10px;
+    background: var(--gold);
+    border-radius: 4px 4px 0 0;
+    margin-bottom: -1px;
+  }
+  .booth-label {
+    background: rgba(201,168,76,0.15);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    color: var(--gold2);
+    margin-top: 0.3rem;
+    white-space: nowrap;
+    font-family: 'Cairo', sans-serif;
+  }
+  /* ceiling lights */
+  .light {
+    position: absolute;
+    top: 10px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--gold) 0%, transparent 100%);
+    opacity: 0.6;
+    animation: lightFlicker 4s ease-in-out infinite;
+  }
+  .light::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 10px 5px rgba(201,168,76,0.3);
+  }
+  @keyframes lightFlicker {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 0.9; }
+  }
+  /* floating stats on expo */
+  .expo-stat {
+    position: absolute;
+    background: rgba(10,15,46,0.9);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    font-size: 0.75rem;
+    backdrop-filter: blur(10px);
+    animation: statFloat 4s ease-in-out infinite;
+  }
+  .expo-stat .stat-num {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+  }
+  .expo-stat.top-right { top: 15px; left: 15px; animation-delay: 0s; }
+  .expo-stat.top-left  { top: 15px; right: 15px; animation-delay: 1s; }
+  .expo-stat.bottom-right { bottom: 40%; left: 15px; animation-delay: 2s; }
+  @keyframes statFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    position: relative;
+    z-index: 1;
+    padding: 3rem 4rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .stat-item {
+    background: var(--navy);
+    padding: 2rem;
+    text-align: center;
+    transition: background 0.3s;
+  }
+  .stat-item:hover { background: rgba(26,42,122,0.4); }
+  .stat-num-big {
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .stat-label { color: var(--gray); font-size: 0.9rem; margin-top: 0.3rem; }
+
+  /* ── SECTION ── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 4rem;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .section-tag {
+    display: inline-block;
+    color: var(--gold);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .section-sub {
+    color: var(--gray);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    max-width: 600px;
+  }
+
+  /* ── FEATURES ── */
+  .features-header { margin-bottom: 4rem; }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .feature-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(201,168,76,0.4);
+    background: rgba(26,42,122,0.2);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon {
+    width: 56px; height: 56px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+    transition: all 0.3s;
+  }
+  .feature-card:hover .feature-icon {
+    background: rgba(201,168,76,0.2);
+    transform: scale(1.1);
+  }
+  .feature-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    color: var(--white);
+  }
+  .feature-desc { color: var(--gray); font-size: 0.9rem; line-height: 1.7; }
+
+  /* ── HOW IT WORKS ── */
+  .how-section {
+    background: rgba(26,42,122,0.08);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 6rem 4rem;
+  }
+  .how-inner { max-width: 1300px; margin: 0 auto; }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+    position: relative;
+  }
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 40px;
+    right: 12%;
+    left: 12%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--blue), var(--gold));
+    z-index: 0;
+  }
+  .step {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+  .step-num {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--navy);
+    margin: 0 auto 1.5rem;
+    box-shadow: 0 8px 30px rgba(201,168,76,0.3);
+    font-family: 'Tajawal', sans-serif;
+    transition: all 0.3s;
+  }
+  .step:hover .step-num {
+    transform: scale(1.1);
+    box-shadow: 0 15px 40px rgba(201,168,76,0.5);
+  }
+  .step-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .step-desc { color: var(--gray); font-size: 0.85rem; line-height: 1.6; }
+
+  /* ── PRICING ── */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+    align-items: start;
+  }
+  .pricing-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .pricing-card.featured {
+    background: linear-gradient(135deg, rgba(26,42,122,0.4), rgba(15,25,80,0.6));
+    border-color: var(--gold);
+    transform: scale(1.05);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(201,168,76,0.3);
+  }
+  .pricing-card.featured::before {
+    content: '★ الأكثر طلباً';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: var(--navy);
+    padding: 0.3rem 1.5rem;
+    border-radius: 0 0 10px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pricing-card:hover:not(.featured) {
+    border-color: rgba(201,168,76,0.4);
+    transform: translateY(-5px);
+  }
+  .plan-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold2);
+    margin-bottom: 1rem;
+  }
+  .plan-price {
+    margin-bottom: 1.5rem;
+  }
+  .plan-price .amount {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--white);
+    font-family: 'Tajawal', sans-serif;
+  }
+  .plan-price .currency {
+    font-size: 1rem;
+    color: var(--gray);
+    margin-right: 0.3rem;
+  }
+  .plan-price .period {
+    font-size: 0.85rem;
+    color: var(--gray);
+    display: block;
+    margin-top: 0.2rem;
+  }
+  .plan-features {
+    list-style: none;
+    margin-bottom: 2rem;
+  }
+  .plan-features li {
+    padding: 0.5rem 0;
+    color: var(--gray);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .plan-features li::before {
+    content: '✓';
+    color: var(--gold);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .plan-features li.no::before { content: '✕'; color: #ff4d4d; }
+  .plan-features li.no { opacity: 0.5; }
+  .btn-plan {
+    width: 100%;
+    padding: 0.9rem;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Cairo', sans-serif;
+    border: none;
+  }
+  .btn-plan-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--white);
+  }
+  .btn-plan-outline:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .btn-plan-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: var(--navy);
+    box-shadow: 0 8px 25px rgba(201,168,76,0.3);
+  }
+  .btn-plan-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(201,168,76,0.5);
+  }
+
+  /* ── SEGMENTS ── */
+  .segments-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+  .seg-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .seg-card:hover {
+    border-color: rgba(201,168,76,0.4);
+    background: rgba(26,42,122,0.2);
+    transform: translateY(-4px);
+  }
+  .seg-icon { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; }
+  .seg-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .seg-desc { font-size: 0.8rem; color: var(--gray); line-height: 1.5; }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .testimonial-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.3s;
+  }
+  .testimonial-card:hover {
+    border-color: rgba(201,168,76,0.3);
+    transform: translateY(-4px);
+  }
+  .stars { color: var(--gold); margin-bottom: 1rem; font-size: 0.9rem; }
+  .testimonial-text {
+    color: var(--gray);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .author-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid var(--border);
+  }
+  .author-name { font-size: 0.9rem; font-weight: 700; }
+  .author-role { font-size: 0.78rem; color: var(--gray); }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    text-align: center;
+    padding: 8rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(201,168,76,0.08) 0%, transparent 70%);
+  }
+  .cta-section .section-title { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1.5rem; }
+  .cta-section p { color: var(--gray); max-width: 550px; margin: 0 auto 2.5rem; line-height: 1.8; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: rgba(0,0,0,0.3);
+    border-top: 1px solid var(--border);
+    padding: 4rem;
+    position: relative;
+    z-index: 1;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    max-width: 1300px;
+    margin: 0 auto 3rem;
+  }
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+  }
+  .footer-desc {
+    color: var(--gray);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .social-links {
+    display: flex;
+    gap: 0.8rem;
+  }
+  .social-btn {
+    width: 38px; height: 38px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+  .social-btn:hover {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.1);
+  }
+  .footer-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gold2);
+    margin-bottom: 1.2rem;
+  }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 0.6rem; }
+  .footer-links a {
+    color: var(--gray);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+  .footer-bottom {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--gray);
+    font-size: 0.85rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    nav.scrolled { padding: 0.7rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 6rem 1.5rem 3rem; }
+    section { padding: 4rem 1.5rem; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); padding: 2rem 1.5rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .steps::before { display: none; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .pricing-card.featured { transform: none; }
+    .segments-grid { grid-template-columns: repeat(2, 1fr); }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .footer-bottom { flex-direction: column; text-align: center; }
+    .how-section { padding: 4rem 1.5rem; }
+    .cta-section { padding: 5rem 1.5rem; }
+  }
+
+  /* chat widget */
+  .chat-widget {
+    position: fixed;
+    bottom: 2rem;
+    left: 2rem;
+    z-index: 999;
+  }
+  .chat-btn {
+    width: 60px; height: 60px;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 8px 25px rgba(201,168,76,0.4);
+    transition: all 0.3s;
+    animation: chatPulse 3s ease-in-out infinite;
+  }
+  .chat-btn:hover { transform: scale(1.1); }
+  @keyframes chatPulse {
+    0%, 100% { box-shadow: 0 8px 25px rgba(201,168,76,0.4); }
+    50% { box-shadow: 0 8px 35px rgba(201,168,76,0.7); }
+  }
+  .chat-tooltip {
+    position: absolute;
+    bottom: 70px;
+    left: 0;
+    background: rgba(10,15,46,0.95);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    color: var(--white);
+    pointer-events: none;
+  }
+</style>
+
+
+<style>
+.ev-nav{
+  position:fixed !important;bottom:1.2rem !important;left:50% !important;right:auto !important;
+  top:auto !important;transform:translateX(-50%) !important;z-index:99999 !important;
+  background:rgba(10,15,46,0.96) !important;border:1px solid rgba(201,168,76,0.4) !important;
+  border-radius:50px !important;padding:.45rem !important;display:flex !important;
+  flex-direction:row !important;gap:.3rem !important;backdrop-filter:blur(20px) !important;
+  box-shadow:0 8px 32px rgba(0,0,0,.5) !important;width:auto !important;max-width:95vw !important;
+  min-width:unset !important;height:auto !important;margin:0 !important;align-items:center !important;
+  flex-wrap:wrap;justify-content:center;
+}
+.ev-nav a{
+  padding:.45rem .8rem !important;border-radius:40px !important;text-decoration:none !important;
+  font-family:'Cairo',sans-serif !important;font-size:.74rem !important;font-weight:600 !important;
+  color:rgba(255,255,255,.65) !important;transition:all .2s !important;white-space:nowrap !important;
+  display:inline-flex !important;align-items:center !important;gap:.3rem !important;
+  line-height:1 !important;width:auto !important;
+}
+.ev-nav a:hover{background:rgba(201,168,76,.15) !important;color:#e8c76a !important;}
+.ev-nav a.active{background:linear-gradient(135deg,#c9a84c,#e8c76a) !important;color:#0a0f2e !important;}
+@media(max-width:700px){
+  .ev-nav{bottom:.7rem !important;padding:.3rem !important;max-width:92vw !important;}
+  .ev-nav a{padding:.3rem .5rem !important;font-size:.65rem !important;}
+  .ev-lbl{display:none !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo">
+    <div class="logo-icon">🌐</div>
+    <span class="logo-text">Goggle</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">المميزات</a></li>
+    <li><a href="#how">كيف تعمل</a></li>
+    <li><a href="#pricing">الأسعار</a></li>
+    <li><a href="#segments">العملاء</a></li>
+    <li><a href="#contact" class="btn-nav">ابدأ مجاناً</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="badge">
+      <div class="badge-dot"></div>
+      منصة المعارض الرقمية الأولى جزائرياً
+    </div>
+    <h1>
+      معرضك الافتراضي<br>
+      <span class="gold">للعالم بأسره</span>
+    </h1>
+    <p>
+      منصة Goggle تُمكّن شركتك أو مؤسستك من إنشاء معرض افتراضي تفاعلي احترافي يُشاهده الزوار من أي مكان في العالم،
+      بأقل من 10% من تكلفة المعرض التقليدي.
+    </p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary">🚀 ابدأ معرضك مجاناً</a>
+      <a href="#how" class="btn-secondary">▶ شاهد كيف يعمل</a>
+    </div>
+
+    <!-- 3D Preview -->
+    <div class="expo-preview">
+      <div class="expo-window">
+        <div class="window-bar">
+          <div class="window-dot"></div>
+          <div class="window-dot"></div>
+          <div class="window-dot"></div>
+          <div class="window-url">goggle.dz/expo/algeria-tech-2025</div>
+        </div>
+        <div class="virtual-hall">
+          <div class="floor"></div>
+          <!-- lights -->
+          <div class="light" style="left:15%; height:80px;"></div>
+          <div class="light" style="left:35%; height:90px;"></div>
+          <div class="light" style="left:55%; height:75px;"></div>
+          <div class="light" style="left:75%; height:85px;"></div>
+          <!-- booths -->
+          <div class="booth">
+            <div class="booth-roof"></div>
+            <div class="booth-body">🏭</div>
+            <div class="booth-label">شركة الأطلس</div>
+          </div>
+          <div class="booth">
+            <div class="booth-roof"></div>
+            <div class="booth-body">🎓</div>
+            <div class="booth-label">جامعة الجزائر</div>
+          </div>
+          <div class="booth">
+            <div class="booth-roof"></div>
+            <div class="booth-body">🌿</div>
+            <div class="booth-label">صناعات زراعية</div>
+          </div>
+          <div class="booth">
+            <div class="booth-roof"></div>
+            <div class="booth-body">💎</div>
+            <div class="booth-label">حرف يدوية</div>
+          </div>
+          <!-- stats -->
+          <div class="expo-stat top-left">
+            <span class="stat-num">1,247</span>
+            زائر الآن 🟢
+          </div>
+          <div class="expo-stat top-right">
+            <span class="stat-num">98%</span>
+            رضا العملاء
+          </div>
+          <div class="expo-stat bottom-right">
+            <span class="stat-num">24/7</span>
+            متاح دائماً
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item reveal">
+    <span class="stat-num-big" data-count="85">0</span>
+    <div class="stat-label">توفير في التكاليف مقارنة بالمعارض التقليدية %</div>
+  </div>
+  <div class="stat-item reveal">
+    <span class="stat-num-big" data-count="24">0</span>
+    <div class="stat-label">ساعة متاحية يومية — معرضك لا يغلق أبداً</div>
+  </div>
+  <div class="stat-item reveal">
+    <span class="stat-num-big" data-count="500">0</span>
+    <div class="stat-label">زائر + في المعرض الواحد</div>
+  </div>
+  <div class="stat-item reveal">
+    <span class="stat-num-big" data-count="3">0</span>
+    <div class="stat-label">دقائق فقط لإنشاء معرضك الأول</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-header reveal">
+    <span class="section-tag">✦ المميزات</span>
+    <h2 class="section-title">كل ما تحتاجه في منصة واحدة</h2>
+    <p class="section-sub">صُمّمت Goggle لتكون الأسهل استخداماً والأقوى تقنياً في السوق العربي.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon">🏛️</div>
+      <div class="feature-title">أجنحة افتراضية تفاعلية</div>
+      <div class="feature-desc">صمّم جناحك بالكامل باللون والشعار والمحتوى الذي تريده — كل جناح عالم خاص بعلامتك التجارية.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">تحليلات ذكية فورية</div>
+      <div class="feature-desc">اعرف من زار معرضك، وكم بقي، وأي جناح جذبه أكثر — قرارات تسويقية مبنية على بيانات حقيقية.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">💬</div>
+      <div class="feature-title">تواصل مباشر مع الزوار</div>
+      <div class="feature-desc">دردشة فورية ومكالمات فيديو مباشرة مع زوار معرضك — لا فرصة تُفوَّت.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🌍</div>
+      <div class="feature-title">وصول عالمي 24/7</div>
+      <div class="feature-desc">معرضك متاح لزوار من الجزائر، المغرب، الخليج، وكل العالم — في أي وقت وبدون تذاكر سفر.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🎥</div>
+      <div class="feature-title">عرض غني للمحتوى</div>
+      <div class="feature-desc">صور عالية الدقة، فيديوهات، ملفات PDF، جولات 360° — كل أدوات العرض في مكان واحد.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">أمان وخصوصية تامة</div>
+      <div class="feature-desc">تشفير SSL، حماية البيانات وفق القوانين الجزائرية، وإدارة كاملة لصلاحيات الوصول.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div class="how-inner">
+    <div class="reveal" style="text-align:center; margin-bottom:0">
+      <span class="section-tag">✦ كيف تعمل</span>
+      <h2 class="section-title" id="how">ابدأ معرضك في 4 خطوات</h2>
+      <p class="section-sub" style="margin:0 auto">لا خبرة تقنية مطلوبة — فريقنا يوجّهك في كل خطوة.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">١</div>
+        <div class="step-title">سجّل واختر باقتك</div>
+        <div class="step-desc">إنشاء حساب مجاني في دقيقة واحدة — لا بطاقة ائتمانية مطلوبة.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">٢</div>
+        <div class="step-title">صمّم معرضك</div>
+        <div class="step-desc">استخدم أداة التصميم المرئي لإنشاء أجنحتك وإضافة المحتوى.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">٣</div>
+        <div class="step-title">شارك الرابط</div>
+        <div class="step-desc">أرسل رابط معرضك لعملائك عبر البريد أو وسائل التواصل الاجتماعي.</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">٤</div>
+        <div class="step-title">تابع النتائج</div>
+        <div class="step-desc">راقب الزوار والتفاعلات في الوقت الفعلي من لوحة التحكم.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEGMENTS -->
+<section id="segments">
+  <div class="reveal">
+    <span class="section-tag">✦ لمن صُمّمت</span>
+    <h2 class="section-title">منصة لكل قطاع</h2>
+    <p class="section-sub">Goggle مُصمَّمة لخدمة كل مؤسسة تريد التواجد الرقمي الاحترافي.</p>
+  </div>
+  <div class="segments-grid">
+    <div class="seg-card reveal">
+      <span class="seg-icon">🏢</span>
+      <div class="seg-title">الشركات والمؤسسات</div>
+      <div class="seg-desc">اعرض منتجاتك وخدماتك لعملاء من كل الجزائر والعالم العربي</div>
+    </div>
+    <div class="seg-card reveal">
+      <span class="seg-icon">🎓</span>
+      <div class="seg-title">الجامعات والتعليم</div>
+      <div class="seg-desc">أيام مفتوحة افتراضية، معارض التخرج، ملتقيات علمية</div>
+    </div>
+    <div class="seg-card reveal">
+      <span class="seg-icon">🏛️</span>
+      <div class="seg-title">الهيئات الحكومية</div>
+      <div class="seg-desc">عرض المشاريع الوطنية وجذب الاستثمار الأجنبي</div>
+    </div>
+    <div class="seg-card reveal">
+      <span class="seg-icon">🎪</span>
+      <div class="seg-title">منظمو الفعاليات</div>
+      <div class="seg-desc">أضف بُعداً رقمياً لفعالياتك وضاعف جمهورك</div>
+    </div>
+    <div class="seg-card reveal">
+      <span class="seg-icon">✈️</span>
+      <div class="seg-title">السياحة والترفيه</div>
+      <div class="seg-desc">معارض وجهات سياحية تفاعلية تُرحّب بالزوار افتراضياً</div>
+    </div>
+    <div class="seg-card reveal">
+      <span class="seg-icon">🎨</span>
+      <div class="seg-title">الحرف والإبداع</div>
+      <div class="seg-desc">اعرض إبداعاتك لجمهور عالمي بتكلفة منخفضة</div>
+    </div>
+    <div class="seg-card reveal">
+      <span class="seg-icon">⚽</span>
+      <div class="seg-title">الأندية الرياضية</div>
+      <div class="seg-desc">معارض إنجازات، متاجر رسمية، تواصل مع المشجعين</div>
+    </div>
+    <div class="seg-card reveal">
+      <span class="seg-icon">🏥</span>
+      <div class="seg-title">القطاع الصحي</div>
+      <div class="seg-desc">مؤتمرات طبية، عرض التقنيات، تواصل بين المتخصصين</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" style="max-width:1300px; margin:0 auto; padding:6rem 4rem;">
+  <div class="reveal" style="text-align:center; margin-bottom:3rem">
+    <span class="section-tag">✦ الأسعار</span>
+    <h2 class="section-title">اختر الباقة المناسبة لك</h2>
+    <p class="section-sub" style="margin:0 auto">أسعار مُصمَّمة خصيصاً للسوق الجزائري — بدون التزامات طويلة الأمد.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="pricing-card reveal">
+      <div class="plan-name">⚡ Starter</div>
+      <div class="plan-price">
+        <span class="amount">15,000</span>
+        <span class="currency">دج</span>
+        <span class="period">/ شهرياً</span>
+      </div>
+      <ul class="plan-features">
+        <li>معرض واحد نشط</li>
+        <li>حتى 5 أجنحة</li>
+        <li>500 زائر / شهر</li>
+        <li>إحصائيات أساسية</li>
+        <li>دردشة مباشرة</li>
+        <li class="no">تحليلات متقدمة</li>
+        <li class="no">White Label</li>
+      </ul>
+      <button class="btn-plan btn-plan-outline">ابدأ مجاناً 14 يوم</button>
+    </div>
+    <div class="pricing-card featured reveal">
+      <div class="plan-name">🚀 Pro</div>
+      <div class="plan-price">
+        <span class="amount">45,000</span>
+        <span class="currency">دج</span>
+        <span class="period">/ شهرياً</span>
+      </div>
+      <ul class="plan-features">
+        <li>3 معارض نشطة</li>
+        <li>حتى 20 جناح</li>
+        <li>3,000 زائر / شهر</li>
+        <li>تحليلات متقدمة</li>
+        <li>دردشة + فيديو</li>
+        <li>تسجيل الزوار</li>
+        <li class="no">White Label</li>
+      </ul>
+      <button class="btn-plan btn-plan-gold">اشترك الآن</button>
+    </div>
+    <div class="pricing-card reveal">
+      <div class="plan-name">💎 Enterprise</div>
+      <div class="plan-price">
+        <span class="amount">120,000</span>
+        <span class="currency">دج</span>
+        <span class="period">/ شهرياً</span>
+      </div>
+      <ul class="plan-features">
+        <li>معارض غير محدودة</li>
+        <li>أجنحة غير محدودة</li>
+        <li>زوار غير محدودين</li>
+        <li>تحليلات AI متقدمة</li>
+        <li>White Label كامل</li>
+        <li>دعم مخصص 24/7</li>
+        <li>API للتكامل</li>
+      </ul>
+      <button class="btn-plan btn-plan-outline">تواصل معنا</button>
+    </div>
+  </div>
+  <div class="reveal" style="text-align:center; margin-top:2rem; color:var(--gray); font-size:0.9rem;">
+    🎯 أو ادفع لكل حدث: من <strong style="color:var(--gold)">8,000 دج</strong> لمعرض واحد بدون اشتراك
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section>
+  <div class="reveal" style="margin-bottom:3rem">
+    <span class="section-tag">✦ آراء العملاء</span>
+    <h2 class="section-title">ماذا قالوا عن Goggle؟</h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"حضرنا معرض الصناعة الجزائري افتراضياً على Goggle وحصلنا على أكثر من 800 زيارة من 12 ولاية في يومين فقط. مستحيل نحقق هذا بالمعرض التقليدي."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar">👨‍💼</div>
+        <div>
+          <div class="author-name">أحمد بن عمر</div>
+          <div class="author-role">مدير تسويق — شركة الأطلس للصناعات</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="testimonial-text">"استخدمنا المنصة ليوم مفتوح جامعي وانضم 400 طالب من 8 ولايات. الواجهة عربية بالكامل وفريق الدعم استجاب في دقائق."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar">👩‍🏫</div>
+        <div>
+          <div class="author-name">د. سارة معروف</div>
+          <div class="author-role">نائب رئيس — جامعة قسنطينة</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <div class="stars">★★★★☆</div>
+      <div class="testimonial-text">"نظّمنا معرض السياحة الجزائرية وجذبنا زوار من فرنسا وكندا. Goggle أعطتنا حضوراً دولياً لم نكن نحلم به بهذا السعر."</div>
+      <div class="testimonial-author">
+        <div class="author-avatar">🧑‍💼</div>
+        <div>
+          <div class="author-name">كريم بوزيد</div>
+          <div class="author-role">مدير — وكالة الجزائر السياحية</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div style="position:relative; z-index:1">
+    <span class="section-tag">✦ ابدأ اليوم</span>
+    <h2 class="section-title reveal">جاهز تُطلق معرضك الافتراضي؟</h2>
+    <p class="reveal">انضم لمئات المؤسسات الجزائرية التي تُحوّل حضورها التجاري رقمياً مع Goggle.</p>
+    <div class="hero-btns reveal" id="contact">
+      <a href="mailto:hello@goggle.dz" class="btn-primary">🚀 ابدأ تجربتك المجانية</a>
+      <a href="tel:+213000000000" class="btn-secondary">📞 تحدث مع فريقنا</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">
+        <div class="logo-icon">🌐</div>
+        <span class="logo-text">Goggle</span>
+      </div>
+      <div class="footer-desc">منصة المعارض الافتراضية التفاعلية — الأولى جزائرياً.<br>نُحوّل أحلامك التجارية إلى تجارب رقمية لا تُنسى.</div>
+      <div class="social-links">
+        <a class="social-btn" href="#">in</a>
+        <a class="social-btn" href="#">f</a>
+        <a class="social-btn" href="#">𝕏</a>
+        <a class="social-btn" href="#">▶</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-title">المنصة</div>
+      <ul class="footer-links">
+        <li><a href="#">المميزات</a></li>
+        <li><a href="#">الأسعار</a></li>
+        <li><a href="#">كيف تعمل</a></li>
+        <li><a href="#">الأمان</a></li>
+        <li><a href="#">التحديثات</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-title">العملاء</div>
+      <ul class="footer-links">
+        <li><a href="#">الشركات</a></li>
+        <li><a href="#">الجامعات</a></li>
+        <li><a href="#">الحكومة</a></li>
+        <li><a href="#">الفعاليات</a></li>
+        <li><a href="#">الحرفيون</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-title">تواصل معنا</div>
+      <ul class="footer-links">
+        <li><a href="#">hello@goggle.dz</a></li>
+        <li><a href="#">+213 (0) 00 00 00 00</a></li>
+        <li><a href="#">الجزائر العاصمة</a></li>
+        <li><a href="#">سياسة الخصوصية</a></li>
+        <li><a href="#">الشروط والأحكام</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Goggle. جميع الحقوق محفوظة.</span>
+    <span>صُنع بـ ❤️ في الجزائر 🇩🇿 للعالم العربي 🌍</span>
+  </div>
+</footer>
+
+<!-- Chat Widget -->
+<div class="chat-widget">
+  <div class="chat-tooltip">💬 تحدث مع فريقنا</div>
+  <button class="chat-btn" onclick="alert('سيتم تفعيل الدردشة المباشرة قريباً!')">💬</button>
+</div>
+
+<script>
+// Particles
+const container = document.getElementById('particles');
+for (let i = 0; i < 40; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `
+    left: ${Math.random()*100}%;
+    width: ${Math.random()*3+1}px;
+    height: ${Math.random()*3+1}px;
+    animation-duration: ${Math.random()*15+10}s;
+    animation-delay: ${Math.random()*10}s;
+    opacity: ${Math.random()*0.5+0.1};
+  `;
+  container.appendChild(p);
+}
+
+// Navbar scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', scrollY > 50);
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 100);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Counter animation
+function animateCounter(el) {
+  const target = parseInt(el.dataset.count);
+  const duration = 2000;
+  const step = target / (duration / 16);
+  let current = 0;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = Math.round(current).toLocaleString('ar');
+    if (current >= target) clearInterval(timer);
+  }, 16);
+}
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCounter(e.target);
+      counterObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count]').forEach(el => counterObserver.observe(el));
+</script>
+<nav class="ev-nav">
+<a href="index.html" class="active">🌐 <span class="ev-lbl">الرئيسية</span></a>
+<a href="app.html">🔐 <span class="ev-lbl">الدخول</span></a>
+<a href="visitor.html">🎫 <span class="ev-lbl">بوابة الزوار</span></a>
+<a href="expo3d.html">🏛️ <span class="ev-lbl">المعرض 3D</span></a>
+<a href="features.html">✨ <span class="ev-lbl">الميزات</span></a>
+</nav>
+</body>
+</html>

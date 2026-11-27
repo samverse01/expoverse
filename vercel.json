@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "source": "/legacy/:path*", "destination": "/exhibitions", "permanent": true },
+    { "source": "/expo3d.html", "destination": "/exhibitions", "permanent": true },
+    { "source": "/visitor.html", "destination": "/exhibitions", "permanent": true },
+    { "source": "/app.html", "destination": "/login", "permanent": true },
+    { "source": "/features.html", "destination": "/product", "permanent": true }
+  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

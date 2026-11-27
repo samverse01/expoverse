@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goggle — المنصة الكاملة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   VARIABLES & RESET
+══════════════════════════════════════════ */
+:root{
+  --navy:#0a0f2e; --navy2:#0d1540; --blue:#1a2a7a;
+  --gold:#c9a84c; --gold2:#e8c76a; --gold3:#f5e0a0;
+  --cyan:#00d4ff; --green:#00c853; --red:#ff4444; --orange:#ff9800;
+  --white:#f8f6f0; --gray:#8892b0;
+  --card:rgba(255,255,255,0.04); --border:rgba(201,168,76,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--navy);color:var(--white);direction:rtl;min-height:100vh;overflow-x:hidden;}
+
+/* ══ SCREENS ══ */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;}
+
+/* ══════════════════════════════════════════
+   ① AUTH SCREEN
+══════════════════════════════════════════ */
+#authScreen{
+  align-items:center;justify-content:center;padding:2rem;
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(26,42,122,0.6) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 50% at 80% 80%,rgba(201,168,76,0.12) 0%,transparent 60%),
+             var(--navy);
+}
+.auth-wrap{width:100%;max-width:480px;}
+.auth-box{background:rgba(13,21,64,0.88);border:1px solid var(--border);border-radius:24px;
+  padding:2.5rem;backdrop-filter:blur(20px);box-shadow:0 40px 80px rgba(0,0,0,0.5);
+  animation:slideUp .5s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+/* logo */
+.auth-logo{text-align:center;margin-bottom:1.8rem;}
+.auth-logo-icon{width:60px;height:60px;background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:15px;margin:0 auto .7rem;display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;box-shadow:0 8px 30px rgba(201,168,76,.4);}
+.auth-logo h1{font-size:1.7rem;font-weight:900;background:linear-gradient(90deg,var(--gold),var(--gold2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Tajawal',sans-serif;}
+.auth-logo p{color:var(--gray);font-size:.85rem;margin-top:.2rem;}
+
+/* tabs */
+.auth-tabs{display:flex;gap:.4rem;background:rgba(255,255,255,.05);border-radius:12px;padding:4px;margin-bottom:1.8rem;}
+.auth-tab{flex:1;padding:.6rem;border-radius:9px;border:none;background:transparent;
+  color:var(--gray);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .3s;}
+.auth-tab.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);}
+
+/* forms visibility */
+.auth-form{display:none;}
+.auth-form.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateX(15px);}to{opacity:1;transform:translateX(0);}}
+
+/* inputs */
+.fg{margin-bottom:1rem;}
+.fg label{display:block;font-size:.8rem;color:var(--gray);margin-bottom:.4rem;font-weight:600;}
+.fi{width:100%;padding:.78rem 1rem;background:rgba(255,255,255,.06);
+  border:1px solid rgba(201,168,76,.2);border-radius:10px;color:var(--white);
+  font-family:'Cairo',sans-serif;font-size:.92rem;transition:all .3s;outline:none;}
+.fi:focus{border-color:var(--gold);background:rgba(201,168,76,.05);}
+.fi::placeholder{color:var(--gray);}
+select.fi{cursor:pointer;}
+select.fi option{background:var(--navy2);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+
+/* buttons */
+.btn-gold{width:100%;padding:.9rem;background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;border-radius:12px;color:var(--navy);font-family:'Cairo',sans-serif;
+  font-size:.95rem;font-weight:700;cursor:pointer;transition:all .3s;margin-top:.4rem;
+  box-shadow:0 8px 25px rgba(201,168,76,.3);}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 15px 35px rgba(201,168,76,.5);}
+.btn-gold:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.btn-outline{width:100%;padding:.8rem;background:transparent;border:1px solid var(--border);
+  border-radius:12px;color:var(--white);font-family:'Cairo',sans-serif;
+  font-size:.9rem;font-weight:600;cursor:pointer;transition:all .3s;margin-top:.5rem;}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+
+/* messages */
+.msg{padding:.65rem 1rem;border-radius:8px;font-size:.82rem;margin-top:.4rem;display:none;}
+.msg.err{background:rgba(255,68,68,.12);border:1px solid rgba(255,68,68,.3);color:#ff7070;display:block;}
+.msg.ok{background:rgba(0,200,83,.12);border:1px solid rgba(0,200,83,.3);color:#50e890;display:block;}
+
+/* divider */
+.divider{display:flex;align-items:center;gap:.7rem;margin:1rem 0;color:var(--gray);font-size:.8rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* steps bar (register) */
+.steps-bar{display:flex;align-items:center;margin-bottom:1.5rem;}
+.sdot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:700;border:2px solid var(--border);color:var(--gray);flex-shrink:0;transition:all .3s;}
+.sdot.done{background:var(--green);border-color:var(--green);color:#fff;}
+.sdot.active{background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:var(--gold);color:var(--navy);}
+.sline{flex:1;height:2px;background:var(--border);transition:background .3s;}
+.sline.done{background:var(--green);}
+
+.fstep{display:none;}
+.fstep.active{display:block;animation:fadeIn .3s ease;}
+.step-title{font-size:.88rem;font-weight:700;color:var(--gold2);margin-bottom:1.2rem;}
+.btn-row{display:flex;gap:.6rem;}
+.btn-row .btn-outline{width:auto;padding:.8rem 1.2rem;margin-top:.4rem;}
+
+/* plan picker */
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.8rem;}
+.pc{border:1px solid var(--border);border-radius:10px;padding:.7rem .4rem;text-align:center;
+  cursor:pointer;transition:all .2s;background:var(--card);}
+.pc:hover,.pc.sel{border-color:var(--gold);background:rgba(201,168,76,.1);}
+.pc .pi{font-size:1.4rem;display:block;margin-bottom:.2rem;}
+.pc .pn{font-size:.75rem;font-weight:700;}
+.pc.sel .pn{color:var(--gold);}
+.pc .pp{font-size:.68rem;color:var(--gray);margin-top:.1rem;}
+
+/* strength */
+.sbar{height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:.3rem;overflow:hidden;}
+.sfill{height:100%;border-radius:2px;transition:all .3s;width:0;}
+.stxt{font-size:.7rem;margin-top:.2rem;}
+
+/* forgot link */
+.flink{text-align:center;margin-top:.8rem;font-size:.8rem;color:var(--gray);}
+.flink a{color:var(--gold2);cursor:pointer;}
+.flink a:hover{text-decoration:underline;}
+
+/* spinner */
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(10,15,46,.3);
+  border-top-color:var(--navy);border-radius:50%;animation:spinning .7s linear infinite;vertical-align:middle;margin-left:.3rem;}
+@keyframes spinning{to{transform:rotate(360deg);}}
+
+/* success */
+#regSuccess{display:none;text-align:center;padding:1.5rem 0;}
+.suc-icon{font-size:3.5rem;margin-bottom:.8rem;animation:popIn .5s ease;}
+@keyframes popIn{0%{transform:scale(0);}80%{transform:scale(1.1);}100%{transform:scale(1);}}
+.suc-title{font-size:1.3rem;font-weight:900;color:var(--green);font-family:'Tajawal',sans-serif;margin-bottom:.5rem;}
+.suc-sub{color:var(--gray);font-size:.85rem;line-height:1.7;margin-bottom:1.2rem;}
+
+/* demo hint */
+.demo-hint{background:rgba(201,168,76,.08);border:1px solid var(--border);border-radius:10px;
+  padding:.8rem;margin-top:.8rem;font-size:.78rem;color:var(--gray);text-align:center;line-height:1.7;}
+.demo-hint strong{color:var(--gold2);}
+
+/* ══════════════════════════════════════════
+   ② DASHBOARD SHARED
+══════════════════════════════════════════ */
+#adminScreen,#clientScreen{flex-direction:row;width:100%;}
+
+/* sidebar */
+.sidebar{width:255px;min-height:100vh;background:rgba(13,21,64,.98);
+  border-left:1px solid var(--border);display:flex;flex-direction:column;
+  position:fixed;right:0;top:0;bottom:0;z-index:100;transition:transform .3s;overflow-y:auto;}
+.sb-logo{padding:1.3rem 1.2rem;display:flex;align-items:center;gap:.7rem;border-bottom:1px solid var(--border);}
+.sb-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.sb-name{font-weight:900;font-size:1.1rem;background:linear-gradient(90deg,var(--gold),var(--gold2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sb-role{font-size:.68rem;color:var(--gray);display:block;margin-top:.1rem;}
+.sb-nav{flex:1;padding:.8rem .7rem;}
+.nav-sec{font-size:.67rem;color:var(--gray);text-transform:uppercase;letter-spacing:1.5px;padding:.7rem .5rem .3rem;font-weight:700;}
+.ni{display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem;border-radius:10px;cursor:pointer;
+  transition:all .2s;color:var(--gray);font-size:.88rem;font-weight:600;margin-bottom:2px;
+  border:none;background:transparent;width:100%;text-align:right;font-family:'Cairo',sans-serif;}
+.ni:hover{background:rgba(201,168,76,.08);color:var(--white);}
+.ni.active{background:rgba(201,168,76,.12);color:var(--gold);border-right:3px solid var(--gold);}
+.ni .nico{font-size:1rem;flex-shrink:0;}
+.nbadge{margin-right:auto;background:var(--gold);color:var(--navy);font-size:.67rem;font-weight:700;padding:1px 6px;border-radius:20px;}
+.sb-foot{padding:.8rem .7rem;border-top:1px solid var(--border);}
+.ucard{display:flex;align-items:center;gap:.7rem;padding:.7rem;background:var(--card);border-radius:10px;cursor:pointer;transition:all .2s;}
+.ucard:hover{background:rgba(201,168,76,.08);}
+.uavatar{width:34px;height:34px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--navy);font-weight:700;flex-shrink:0;}
+.uname{font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.urole{font-size:.7rem;color:var(--gray);}
+.logout-lbl{margin-right:auto;font-size:.75rem;color:var(--gray);}
+
+/* main */
+.main{margin-right:255px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* topbar */
+.topbar{height:62px;background:rgba(10,15,46,.95);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 1.8rem;
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(20px);}
+.topbar-title{font-size:1.05rem;font-weight:700;}
+.topbar-right{display:flex;align-items:center;gap:.8rem;}
+.notif{width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;position:relative;}
+.notif-dot{position:absolute;top:5px;left:5px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--navy);}
+.tbtn{padding:.45rem 1.1rem;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--navy);border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:.83rem;font-weight:700;transition:all .2s;}
+.tbtn:hover{transform:translateY(-1px);}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:.4rem;}
+.hamburger span{display:block;width:20px;height:2px;background:var(--white);border-radius:2px;}
+
+/* pages */
+.pc-wrap{padding:1.8rem;flex:1;}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .3s ease;}
+
+/* page header */
+.ph{margin-bottom:1.8rem;}
+.ph h2{font-size:1.5rem;font-weight:900;font-family:'Tajawal',sans-serif;}
+.ph p{color:var(--gray);font-size:.87rem;margin-top:.2rem;}
+
+/* stats grid */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;margin-bottom:1.5rem;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem;transition:all .3s;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;right:0;left:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity .3s;}
+.sc:hover{border-color:rgba(201,168,76,.4);transform:translateY(-3px);}
+.sc:hover::before{opacity:1;}
+.sc-icon{font-size:1.6rem;margin-bottom:.6rem;}
+.sc-num{font-size:1.9rem;font-weight:900;font-family:'Tajawal',sans-serif;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sc-lbl{color:var(--gray);font-size:.78rem;margin-top:.1rem;}
+.sc-chg{font-size:.73rem;margin-top:.4rem;}
+.up{color:var(--green);}
+.dn{color:var(--red);}
+
+/* charts */
+.cg{display:grid;grid-template-columns:1.6fr 1fr;gap:1.1rem;margin-bottom:1.5rem;}
+.cc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem;}
+.cc h3{font-size:.9rem;font-weight:700;margin-bottom:1rem;}
+.bars{display:flex;align-items:flex-end;gap:.4rem;height:130px;}
+.bwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:.3rem;}
+.bar{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--gold),rgba(201,168,76,.3));transition:height .5s ease;min-height:3px;}
+.blbl{font-size:.65rem;color:var(--gray);}
+.donut-wrap{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.8rem;}
+.donut{width:110px;height:110px;border-radius:50%;
+  background:conic-gradient(var(--gold) 0deg 162deg,var(--cyan) 162deg 234deg,var(--green) 234deg 306deg,rgba(255,255,255,.1) 306deg 360deg);
+  display:flex;align-items:center;justify-content:center;position:relative;}
+.donut::after{content:'';position:absolute;width:70px;height:70px;background:var(--navy2);border-radius:50%;}
+.dleg{display:flex;flex-direction:column;gap:.35rem;}
+.dli{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--gray);}
+.dldot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+/* table card */
+.tc{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1.3rem;}
+.th{padding:1rem 1.3rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;}
+.th h3{font-size:.92rem;font-weight:700;}
+.tsearch{padding:.4rem .8rem;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;
+  color:var(--white);font-family:'Cairo',sans-serif;font-size:.82rem;outline:none;transition:border-color .2s;}
+.tsearch:focus{border-color:var(--gold);}
+table{width:100%;border-collapse:collapse;}
+th{padding:.8rem 1.1rem;background:rgba(255,255,255,.03);color:var(--gray);font-size:.76rem;font-weight:600;text-align:right;border-bottom:1px solid var(--border);}
+td{padding:.8rem 1.1rem;font-size:.84rem;border-bottom:1px solid rgba(201,168,76,.07);transition:background .2s;}
+tr:hover td{background:rgba(201,168,76,.04);}
+tr:last-child td{border-bottom:none;}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .65rem;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge::before{content:'●';font-size:.55rem;}
+.bg{background:rgba(0,200,83,.15);color:var(--green);}
+.bo{background:rgba(255,152,0,.15);color:var(--orange);}
+.br{background:rgba(255,68,68,.15);color:var(--red);}
+.bb{background:rgba(0,212,255,.15);color:var(--cyan);}
+
+/* action buttons */
+.bsm{padding:.28rem .75rem;border-radius:6px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:.75rem;font-weight:600;transition:all .2s;margin-left:.2rem;}
+.be{background:rgba(201,168,76,.15);color:var(--gold);}
+.be:hover{background:rgba(201,168,76,.3);}
+.bd{background:rgba(255,68,68,.12);color:var(--red);}
+.bd:hover{background:rgba(255,68,68,.25);}
+.bv{background:rgba(0,212,255,.12);color:var(--cyan);}
+.bv:hover{background:rgba(0,212,255,.25);}
+
+/* quick actions */
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1.3rem;}
+.qb{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem;
+  text-align:center;cursor:pointer;transition:all .3s;}
+.qb:hover{border-color:rgba(201,168,76,.4);background:rgba(26,42,122,.2);transform:translateY(-3px);}
+.qb .qi{font-size:1.6rem;margin-bottom:.4rem;display:block;}
+.qb .ql{font-size:.78rem;font-weight:600;color:var(--gray);}
+
+/* expo cards */
+.exg{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-bottom:1.3rem;}
+.exc{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .3s;cursor:pointer;}
+.exc:hover{border-color:rgba(201,168,76,.4);transform:translateY(-4px);box-shadow:0 15px 40px rgba(0,0,0,.3);}
+.exthumb{height:110px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative;}
+.exthumb::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(10,15,46,.8));}
+.exinfo{padding:.9rem;}
+.exname{font-size:.92rem;font-weight:700;margin-bottom:.3rem;}
+.exmeta{font-size:.75rem;color:var(--gray);display:flex;gap:.7rem;flex-wrap:wrap;}
+.exstats{display:flex;gap:.8rem;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--border);}
+.ems{flex:1;text-align:center;}
+.ems .ev{font-size:1rem;font-weight:700;color:var(--gold);}
+.ems .el{font-size:.67rem;color:var(--gray);}
+
+/* plan display */
+.pld{background:linear-gradient(135deg,rgba(26,42,122,.4),rgba(15,25,80,.6));border:1px solid var(--gold);
+  border-radius:14px;padding:1.2rem 1.5rem;margin-bottom:1.3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;}
+.pld h3{font-size:1rem;font-weight:700;color:var(--gold2);}
+.pld p{color:var(--gray);font-size:.82rem;margin-top:.2rem;}
+.plbadge{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);padding:.35rem .9rem;border-radius:20px;font-size:.82rem;font-weight:700;}
+
+/* form in dashboard */
+.dform{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;max-width:580px;}
+.dform h3{font-size:.95rem;font-weight:700;margin-bottom:1.3rem;}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+
+/* toast */
+#toast{position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%) translateY(100px);
+  background:rgba(13,21,64,.97);border:1px solid var(--gold);border-radius:12px;
+  padding:.7rem 1.4rem;font-size:.88rem;z-index:9999;transition:transform .3s;backdrop-filter:blur(20px);pointer-events:none;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* mobile */
+@media(max-width:800px){
+  .sidebar{transform:translateX(100%);width:240px;}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-right:0;}
+  .sg{grid-template-columns:1fr 1fr;}
+  .cg{grid-template-columns:1fr;}
+  .qa{grid-template-columns:1fr 1fr;}
+  .exg{grid-template-columns:1fr;}
+  .hamburger{display:flex;}
+  .frow{grid-template-columns:1fr;}
+  .dgrid{grid-template-columns:1fr;}
+}
+</style>
+
+
+<style>
+.ev-nav{
+  position:fixed !important;bottom:1.2rem !important;left:50% !important;right:auto !important;
+  top:auto !important;transform:translateX(-50%) !important;z-index:99999 !important;
+  background:rgba(10,15,46,0.96) !important;border:1px solid rgba(201,168,76,0.4) !important;
+  border-radius:50px !important;padding:.45rem !important;display:flex !important;
+  flex-direction:row !important;gap:.3rem !important;backdrop-filter:blur(20px) !important;
+  box-shadow:0 8px 32px rgba(0,0,0,.5) !important;width:auto !important;max-width:95vw !important;
+  min-width:unset !important;height:auto !important;margin:0 !important;align-items:center !important;
+  flex-wrap:wrap;justify-content:center;
+}
+.ev-nav a{
+  padding:.45rem .8rem !important;border-radius:40px !important;text-decoration:none !important;
+  font-family:'Cairo',sans-serif !important;font-size:.74rem !important;font-weight:600 !important;
+  color:rgba(255,255,255,.65) !important;transition:all .2s !important;white-space:nowrap !important;
+  display:inline-flex !important;align-items:center !important;gap:.3rem !important;
+  line-height:1 !important;width:auto !important;
+}
+.ev-nav a:hover{background:rgba(201,168,76,.15) !important;color:#e8c76a !important;}
+.ev-nav a.active{background:linear-gradient(135deg,#c9a84c,#e8c76a) !important;color:#0a0f2e !important;}
+@media(max-width:700px){
+  .ev-nav{bottom:.7rem !important;padding:.3rem !important;max-width:92vw !important;}
+  .ev-nav a{padding:.3rem .5rem !important;font-size:.65rem !important;}
+  .ev-lbl{display:none !important;}
+}
+</style>
+</head>
+<body><div role="status" style="position:fixed;top:0;left:0;right:0;z-index:100000;pointer-events:none;background:#c9a84c;color:#0a0f2e;font:600 .78rem Cairo,sans-serif;text-align:center;padding:.2rem .5rem">نسخة تجريبية — البيانات المعروضة أمثلة، ولا يُحفظ ولا يُدفع شيء فعلياً</div>
+
+<!-- ═══════════════════════════════════════
+  ① AUTH SCREEN
+═══════════════════════════════════════ -->
+<div id="authScreen" class="screen active">
+<div class="auth-wrap">
+<div class="auth-box">
+
+  <!-- Logo -->
+  <div class="auth-logo">
+    <div class="auth-logo-icon">🌐</div>
+    <h1>Goggle</h1>
+    <p>منصة المعارض الافتراضية الأولى جزائرياً</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="authTab('login')">🔐 تسجيل الدخول</button>
+    <button class="auth-tab" onclick="authTab('register')">✨ حساب جديد</button>
+  </div>
+
+  <!-- ── LOGIN ── -->
+  <div class="auth-form active" id="af-login">
+    <div class="fg">
+      <label>البريد الإلكتروني</label>
+      <input class="fi" id="l-email" type="email" placeholder="you@example.com">
+    </div>
+    <div class="fg">
+      <label>كلمة المرور</label>
+      <input class="fi" id="l-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="msg" id="loginMsg"></div>
+    <button class="btn-gold" id="loginBtn" onclick="doLogin()">دخول</button>
+    <div class="divider">أو جرّب النسخة التجريبية</div>
+    <button class="btn-outline" onclick="demoEnter('admin')">🛡️ دخول كمدير النظام</button>
+    <button class="btn-outline" style="margin-top:.5rem" onclick="demoEnter('client')">🏢 دخول كعميل</button>
+    <div class="flink"><a onclick="authTab('forgot')">نسيت كلمة المرور؟</a></div>
+  </div>
+
+  <!-- ── REGISTER ── -->
+  <div class="auth-form" id="af-register">
+    <div class="steps-bar">
+      <div class="sdot active" id="sd1">1</div>
+      <div class="sline" id="sl1"></div>
+      <div class="sdot" id="sd2">2</div>
+      <div class="sline" id="sl2"></div>
+      <div class="sdot" id="sd3">3</div>
+    </div>
+
+    <!-- step 1 -->
+    <div class="fstep active" id="fst1">
+      <div class="step-title">👤 بياناتك الشخصية</div>
+      <div class="frow">
+        <div class="fg"><label>الاسم الكامل *</label><input class="fi" id="r-name" placeholder="محمد بن أحمد"></div>
+        <div class="fg"><label>رقم الهاتف *</label><input class="fi" id="r-phone" placeholder="0555 00 00 00" type="tel"></div>
+      </div>
+      <div class="fg"><label>البريد الإلكتروني *</label><input class="fi" id="r-email" type="email" placeholder="you@company.dz"></div>
+      <div class="frow">
+        <div class="fg">
+          <label>كلمة المرور *</label>
+          <input class="fi" id="r-pass" type="password" placeholder="8 أحرف+" oninput="chkPass()">
+          <div class="sbar"><div class="sfill" id="sfill"></div></div>
+          <div class="stxt" id="stxt"></div>
+        </div>
+        <div class="fg"><label>تأكيد كلمة المرور *</label><input class="fi" id="r-pass2" type="password" placeholder="••••••••"></div>
+      </div>
+      <div class="msg" id="st1msg"></div>
+      <button class="btn-gold" onclick="nextSt(1)">التالي ← بيانات المؤسسة</button>
+    </div>
+
+    <!-- step 2 -->
+    <div class="fstep" id="fst2">
+      <div class="step-title">🏢 بيانات مؤسستك</div>
+      <div class="fg"><label>اسم المؤسسة / الشركة *</label><input class="fi" id="r-company" placeholder="مثال: شركة الأطلس للصناعات"></div>
+      <div class="frow">
+        <div class="fg">
+          <label>القطاع *</label>
+          <select class="fi" id="r-sector">
+            <option value="">اختر القطاع</option>
+            <option>🏭 صناعي وتجاري</option><option>🎓 تعليمي وأكاديمي</option>
+            <option>🏛️ حكومي ومؤسسي</option><option>✈️ سياحي وثقافي</option>
+            <option>🎨 فني وإبداعي</option><option>⚽ رياضي</option>
+            <option>🏥 صحي وطبي</option><option>💻 تكنولوجيا</option>
+            <option>🌿 زراعي وغذائي</option><option>🏗️ بناء وعقارات</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>الولاية *</label>
+          <select class="fi" id="r-wilaya">
+            <option value="">اختر الولاية</option>
+            <option>01-أدرار</option><option>02-الشلف</option><option>03-الأغواط</option>
+            <option>04-أم البواقي</option><option>05-باتنة</option><option>06-بجاية</option>
+            <option>07-بسكرة</option><option>08-بشار</option><option>09-البليدة</option>
+            <option>10-البويرة</option><option>11-تمنراست</option><option>12-تبسة</option>
+            <option>13-تلمسان</option><option>14-تيارت</option><option>15-تيزي وزو</option>
+            <option>16-الجزائر العاصمة</option><option>17-الجلفة</option><option>18-جيجل</option>
+            <option>19-سطيف</option><option>20-سعيدة</option><option>21-سكيكدة</option>
+            <option>22-سيدي بلعباس</option><option>23-عنابة</option><option>24-قالمة</option>
+            <option>25-قسنطينة</option><option>26-المدية</option><option>27-مستغانم</option>
+            <option>28-المسيلة</option><option>29-معسكر</option><option>30-ورقلة</option>
+            <option>31-وهران</option><option>32-البيض</option><option>33-إليزي</option>
+            <option>34-برج بوعريريج</option><option>35-بومرداس</option><option>36-الطارف</option>
+            <option>37-تندوف</option><option>38-تيسمسيلت</option><option>39-الوادي</option>
+            <option>40-خنشلة</option><option>41-سوق أهراس</option><option>42-تيبازة</option>
+            <option>43-ميلة</option><option>44-عين الدفلى</option><option>45-النعامة</option>
+            <option>46-عين تيموشنت</option><option>47-غرداية</option><option>48-غليزان</option>
+          </select>
+        </div>
+      </div>
+      <div class="msg" id="st2msg"></div>
+      <div class="btn-row">
+        <button class="btn-outline" onclick="prevSt(2)">→ رجوع</button>
+        <button class="btn-gold" onclick="nextSt(2)" style="flex:1">التالي ← اختر الباقة</button>
+      </div>
+    </div>
+
+    <!-- step 3 -->
+    <div class="fstep" id="fst3">
+      <div class="step-title">💎 اختر باقتك</div>
+      <div class="plan-grid">
+        <div class="pc" id="pp-starter" onclick="selPlan('starter')">
+          <span class="pi">⚡</span><div class="pn">Starter</div><div class="pp">15,000 دج/شهر</div>
+        </div>
+        <div class="pc sel" id="pp-pro" onclick="selPlan('pro')">
+          <span class="pi">🚀</span><div class="pn">Pro ⭐</div><div class="pp">45,000 دج/شهر</div>
+        </div>
+        <div class="pc" id="pp-enterprise" onclick="selPlan('enterprise')">
+          <span class="pi">💎</span><div class="pn">Enterprise</div><div class="pp">120,000 دج/شهر</div>
+        </div>
+      </div>
+      <div style="background:rgba(0,200,83,.08);border:1px solid rgba(0,200,83,.2);border-radius:8px;padding:.7rem;font-size:.78rem;color:rgba(0,200,83,.9);margin-bottom:.8rem;">
+        ✅ تجربة مجانية 14 يوم — لا بطاقة بنكية مطلوبة
+      </div>
+      <div class="fg" style="margin-bottom:.5rem;">
+        <label style="display:flex;align-items:flex-start;gap:.5rem;cursor:pointer;">
+          <input type="checkbox" id="r-terms" style="margin-top:3px;accent-color:var(--gold);">
+          <span style="font-size:.78rem;color:var(--gray);">أوافق على الشروط والأحكام وسياسة الخصوصية</span>
+        </label>
+      </div>
+      <div class="msg" id="st3msg"></div>
+      <div class="btn-row">
+        <button class="btn-outline" onclick="prevSt(3)">→ رجوع</button>
+        <button class="btn-gold" id="regBtn" onclick="doRegister()" style="flex:1">🚀 إنشاء حسابي</button>
+      </div>
+    </div>
+
+    <!-- success -->
+    <div id="regSuccess">
+      <div class="suc-icon">🎉</div>
+      <div class="suc-title">تم إنشاء حسابك!</div>
+      <div class="suc-sub">تحقق من بريدك الإلكتروني لتفعيل الحساب، ثم سجّل دخولك وابدأ رحلتك!</div>
+      <button class="btn-gold" onclick="authTab('login');document.getElementById('regSuccess').style.display='none'">← تسجيل الدخول</button>
+    </div>
+  </div>
+
+  <!-- ── FORGOT ── -->
+  <div class="auth-form" id="af-forgot">
+    <div class="step-title">🔑 استعادة كلمة المرور</div>
+    <div class="fg"><label>بريدك الإلكتروني</label><input class="fi" id="f-email" type="email" placeholder="you@example.com"></div>
+    <div class="msg" id="forgotMsg"></div>
+    <button class="btn-gold" onclick="doForgot()">إرسال رابط الاستعادة</button>
+    <button class="btn-outline" onclick="authTab('login')">← رجوع</button>
+  </div>
+
+  <!-- demo hint -->
+  <div class="demo-hint" id="demoHint">
+    <strong>🔑 للتجربة:</strong>
+    اضغط "دخول كمدير النظام" أو "دخول كعميل" بدون أي بيانات
+  </div>
+
+</div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════
+  ② ADMIN SCREEN
+═══════════════════════════════════════ -->
+<div id="adminScreen" class="screen">
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="adminSB">
+    <div class="sb-logo">
+      <div class="sb-icon">🌐</div>
+      <div><div class="sb-name">Goggle</div><span class="sb-role">🛡️ لوحة المدير</span></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">الرئيسية</div>
+      <button class="ni active" onclick="showPage('admin','overview')"><span class="nico">📊</span>لوحة المعلومات</button>
+      <button class="ni" onclick="showPage('admin','clients')"><span class="nico">👥</span>العملاء<span class="nbadge">24</span></button>
+      <button class="ni" onclick="showPage('admin','expos')"><span class="nico">🏛️</span>المعارض<span class="nbadge">12</span></button>
+      <div class="nav-sec">المالية</div>
+      <button class="ni" onclick="showPage('admin','revenue')"><span class="nico">💰</span>الإيرادات</button>
+      <button class="ni" onclick="showPage('admin','subs')"><span class="nico">📋</span>الاشتراكات</button>
+      <div class="nav-sec">النظام</div>
+      <button class="ni" onclick="showPage('admin','settings')"><span class="nico">⚙️</span>الإعدادات</button>
+    </nav>
+    <div class="sb-foot">
+      <div class="ucard" onclick="doLogout()">
+        <div class="uavatar" id="adminAvatar">A</div>
+        <div><div class="uname">المدير العام</div><div class="urole">admin@goggle.dz</div></div>
+        <span class="logout-lbl">خروج</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:.8rem;">
+        <div class="hamburger" onclick="toggleSB('adminSB')"><span></span><span></span><span></span></div>
+        <div class="topbar-title" id="adminPageTitle">لوحة المعلومات</div>
+      </div>
+      <div class="topbar-right">
+        <div class="notif">🔔<div class="notif-dot"></div></div>
+        <button class="tbtn" onclick="toast('📥 جاري تصدير التقرير...')">تصدير تقرير</button>
+      </div>
+    </div>
+    <div class="pc-wrap">
+
+      <!-- overview -->
+      <div class="page active" id="ap-overview">
+        <div class="ph"><h2>مرحباً، المدير العام 👋</h2><p>ملخص أداء المنصة — يونيو 2025</p></div>
+        <div class="sg">
+          <div class="sc"><div class="sc-icon">👥</div><div class="sc-num">24</div><div class="sc-lbl">إجمالي العملاء</div><div class="sc-chg up">▲ +3 هذا الشهر</div></div>
+          <div class="sc"><div class="sc-icon">🏛️</div><div class="sc-num">12</div><div class="sc-lbl">معارض نشطة</div><div class="sc-chg up">▲ +2 هذا الأسبوع</div></div>
+          <div class="sc"><div class="sc-icon">👁️</div><div class="sc-num">8,450</div><div class="sc-lbl">زيارة هذا الشهر</div><div class="sc-chg up">▲ +22%</div></div>
+          <div class="sc"><div class="sc-icon">💰</div><div class="sc-num">735,000</div><div class="sc-lbl">إيراد الشهر (دج)</div><div class="sc-chg up">▲ +18%</div></div>
+        </div>
+        <div class="cg">
+          <div class="cc"><h3>📈 الإيرادات الشهرية (دج)</h3><div class="bars" id="adminChart"></div></div>
+          <div class="cc"><h3>🥧 توزيع الباقات</h3>
+            <div class="donut-wrap">
+              <div class="donut"></div>
+              <div class="dleg">
+                <div class="dli"><div class="dldot" style="background:var(--gold)"></div>Pro (45%)</div>
+                <div class="dli"><div class="dldot" style="background:var(--cyan)"></div>Enterprise (20%)</div>
+                <div class="dli"><div class="dldot" style="background:var(--green)"></div>Starter (20%)</div>
+                <div class="dli"><div class="dldot" style="background:rgba(255,255,255,.2)"></div>Pay/Event (15%)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tc">
+          <div class="th"><h3>📋 آخر الاشتراكات</h3><input class="tsearch" placeholder="🔍 بحث..."></div>
+          <table><thead><tr><th>العميل</th><th>الباقة</th><th>التاريخ</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <tbody>
+            <tr><td>شركة الأطلس</td><td>Pro</td><td>2025-06-05</td><td>45,000 دج</td><td><span class="badge bg">مدفوع</span></td><td><button class="bsm bv" onclick="toast('عرض تفاصيل العميل')">عرض</button></td></tr>
+            <tr><td>جامعة غرداية</td><td>Starter</td><td>2025-06-04</td><td>15,000 دج</td><td><span class="badge bg">مدفوع</span></td><td><button class="bsm bv" onclick="toast('عرض تفاصيل العميل')">عرض</button></td></tr>
+            <tr><td>وكالة السياحة</td><td>Enterprise</td><td>2025-06-03</td><td>120,000 دج</td><td><span class="badge bo">قيد المراجعة</span></td><td><button class="bsm be" onclick="toast('✅ تمت الموافقة!')">موافقة</button></td></tr>
+            <tr><td>مركز تكوين الوادي</td><td>Starter</td><td>2025-06-02</td><td>15,000 دج</td><td><span class="badge bb">تجريبي</span></td><td><button class="bsm bv" onclick="toast('عرض تفاصيل العميل')">عرض</button></td></tr>
+            <tr><td>نادي شباب الجزائر</td><td>Pay/Event</td><td>2025-06-01</td><td>12,000 دج</td><td><span class="badge bg">مدفوع</span></td><td><button class="bsm bv" onclick="toast('عرض تفاصيل العميل')">عرض</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- clients -->
+      <div class="page" id="ap-clients">
+        <div class="ph"><h2>إدارة العملاء 👥</h2><p>جميع العملاء المسجلين في المنصة</p></div>
+        <div class="tc">
+          <div class="th"><h3>قائمة العملاء (24)</h3>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+              <input class="tsearch" placeholder="🔍 بحث...">
+              <button class="tbtn" onclick="toast('فتح نموذج إضافة عميل')">+ إضافة عميل</button>
+            </div>
+          </div>
+          <table><thead><tr><th>الاسم</th><th>القطاع</th><th>الباقة</th><th>المعارض</th><th>تاريخ الانضمام</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody>
+            <tr><td>شركة الأطلس</td><td>🏭 صناعة</td><td>Pro</td><td>3</td><td>2025-01-15</td><td><span class="badge bg">نشط</span></td><td><button class="bsm be" onclick="toast('تعديل بيانات العميل')">تعديل</button><button class="bsm bd" onclick="toast('⚠️ تأكيد الحذف؟')">حذف</button></td></tr>
+            <tr><td>جامعة غرداية</td><td>🎓 تعليم</td><td>Starter</td><td>1</td><td>2025-02-10</td><td><span class="badge bg">نشط</span></td><td><button class="bsm be" onclick="toast('تعديل بيانات العميل')">تعديل</button><button class="bsm bd" onclick="toast('⚠️ تأكيد الحذف؟')">حذف</button></td></tr>
+            <tr><td>وكالة السياحة</td><td>✈️ سياحة</td><td>Enterprise</td><td>5</td><td>2025-03-01</td><td><span class="badge bo">مراجعة</span></td><td><button class="bsm be" onclick="toast('تعديل بيانات العميل')">تعديل</button><button class="bsm bd" onclick="toast('⚠️ تأكيد الحذف؟')">حذف</button></td></tr>
+            <tr><td>مركز تكوين الوادي</td><td>📚 تكوين</td><td>Starter</td><td>1</td><td>2025-04-20</td><td><span class="badge bb">تجريبي</span></td><td><button class="bsm be" onclick="toast('تعديل بيانات العميل')">تعديل</button><button class="bsm bd" onclick="toast('⚠️ تأكيد الحذف؟')">حذف</button></td></tr>
+            <tr><td>نادي شباب الجزائر</td><td>⚽ رياضة</td><td>Pay/Event</td><td>2</td><td>2025-05-05</td><td><span class="badge bg">نشط</span></td><td><button class="bsm be" onclick="toast('تعديل بيانات العميل')">تعديل</button><button class="bsm bd" onclick="toast('⚠️ تأكيد الحذف؟')">حذف</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- expos admin -->
+      <div class="page" id="ap-expos">
+        <div class="ph"><h2>المعارض النشطة 🏛️</h2><p>مراقبة جميع المعارض على المنصة</p></div>
+        <div class="tc">
+          <div class="th"><h3>المعارض (12 نشط)</h3><input class="tsearch" placeholder="🔍 بحث..."></div>
+          <table><thead><tr><th>اسم المعرض</th><th>العميل</th><th>الزوار</th><th>الأجنحة</th><th>انتهاء</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <tbody>
+            <tr><td>معرض الصناعة الجزائري 2025</td><td>شركة الأطلس</td><td>1,247</td><td>8</td><td>2025-06-30</td><td><span class="badge bg">نشط</span></td><td><button class="bsm bv" onclick="window.open('expo3d.html')">معاينة 3D</button></td></tr>
+            <tr><td>اليوم المفتوح الجامعي</td><td>جامعة غرداية</td><td>432</td><td>5</td><td>2025-06-15</td><td><span class="badge bg">نشط</span></td><td><button class="bsm bv" onclick="window.open('expo3d.html')">معاينة 3D</button></td></tr>
+            <tr><td>معرض الجزائر السياحي</td><td>وكالة السياحة</td><td>890</td><td>12</td><td>2025-07-15</td><td><span class="badge bo">جاهز للإطلاق</span></td><td><button class="bsm be" onclick="toast('✅ تم إطلاق المعرض!')">إطلاق</button></td></tr>
+            <tr><td>معرض الحرف التقليدية</td><td>مركز الوادي</td><td>215</td><td>6</td><td>2025-06-20</td><td><span class="badge bg">نشط</span></td><td><button class="bsm bv" onclick="window.open('expo3d.html')">معاينة 3D</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- revenue -->
+      <div class="page" id="ap-revenue">
+        <div class="ph"><h2>الإيرادات 💰</h2><p>تحليل مالي شامل للمنصة</p></div>
+        <div class="sg">
+          <div class="sc"><div class="sc-icon">📅</div><div class="sc-num">735,000</div><div class="sc-lbl">إيراد هذا الشهر (دج)</div><div class="sc-chg up">▲ +18%</div></div>
+          <div class="sc"><div class="sc-icon">📆</div><div class="sc-num">3,442,000</div><div class="sc-lbl">إيراد السنة الأولى (دج)</div><div class="sc-chg up">▲ على المسار</div></div>
+          <div class="sc"><div class="sc-icon">🔄</div><div class="sc-num">18</div><div class="sc-lbl">اشتراك متكرر</div><div class="sc-chg up">▲ +2 جديد</div></div>
+          <div class="sc"><div class="sc-icon">⚡</div><div class="sc-num">6</div><div class="sc-lbl">Pay-per-Event</div><div class="sc-chg up">▲ +1 اليوم</div></div>
+        </div>
+        <div class="tc">
+          <div class="th"><h3>💳 سجل المدفوعات</h3><input class="tsearch" placeholder="🔍 بحث..."></div>
+          <table><thead><tr><th>رقم الفاتورة</th><th>العميل</th><th>الباقة</th><th>المبلغ</th><th>التاريخ</th><th>طريقة الدفع</th><th>الحالة</th></tr></thead>
+          <tbody>
+            <tr><td>#INV-2025-024</td><td>شركة الأطلس</td><td>Pro</td><td>45,000 دج</td><td>2025-06-05</td><td>تحويل بنكي</td><td><span class="badge bg">مدفوع</span></td></tr>
+            <tr><td>#INV-2025-023</td><td>جامعة غرداية</td><td>Starter</td><td>15,000 دج</td><td>2025-06-04</td><td>CIB</td><td><span class="badge bg">مدفوع</span></td></tr>
+            <tr><td>#INV-2025-022</td><td>وكالة السياحة</td><td>Enterprise</td><td>120,000 دج</td><td>2025-06-03</td><td>تحويل بنكي</td><td><span class="badge bo">معلّق</span></td></tr>
+            <tr><td>#INV-2025-021</td><td>نادي شباب</td><td>Pay/Event</td><td>12,000 دج</td><td>2025-06-01</td><td>نقداً</td><td><span class="badge bg">مدفوع</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- subs -->
+      <div class="page" id="ap-subs">
+        <div class="ph"><h2>إدارة الاشتراكات 📋</h2><p>كل الاشتراكات النشطة والمنتهية</p></div>
+        <div class="tc">
+          <div class="th"><h3>الاشتراكات</h3><button class="tbtn" onclick="toast('فتح نموذج اشتراك جديد')">+ اشتراك جديد</button></div>
+          <table><thead><tr><th>العميل</th><th>الباقة</th><th>البداية</th><th>النهاية</th><th>تجديد تلقائي</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <tbody>
+            <tr><td>شركة الأطلس</td><td>Pro — 45,000 دج/شهر</td><td>2025-01-15</td><td>2026-01-15</td><td>✅</td><td><span class="badge bg">نشط</span></td><td><button class="bsm be" onclick="toast('تعديل الاشتراك')">تعديل</button></td></tr>
+            <tr><td>جامعة غرداية</td><td>Starter — 15,000 دج/شهر</td><td>2025-02-10</td><td>2026-02-10</td><td>❌</td><td><span class="badge bg">نشط</span></td><td><button class="bsm be" onclick="toast('تعديل الاشتراك')">تعديل</button></td></tr>
+            <tr><td>وكالة السياحة</td><td>Enterprise — 120,000 دج/شهر</td><td>2025-03-01</td><td>2026-03-01</td><td>✅</td><td><span class="badge bo">قيد الموافقة</span></td><td><button class="bsm be" onclick="toast('✅ تمت الموافقة!')">موافقة</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- settings -->
+      <div class="page" id="ap-settings">
+        <div class="ph"><h2>الإعدادات ⚙️</h2><p>تخصيص المنصة وإدارة الإعدادات</p></div>
+        <div class="dgrid">
+          <div class="dform">
+            <h3>⚙️ الإعدادات العامة</h3>
+            <div class="fg"><label>اسم المنصة</label><input class="fi" value="Goggle"></div>
+            <div class="fg"><label>البريد الرسمي</label><input class="fi" value="hello@goggle.dz"></div>
+            <div class="fg"><label>رقم الهاتف</label><input class="fi" value="+213 00 00 00 00"></div>
+            <button class="btn-gold" onclick="toast('✅ تم حفظ الإعدادات!')">💾 حفظ</button>
+          </div>
+          <div class="dform">
+            <h3>🔐 تغيير كلمة المرور</h3>
+            <div class="fg"><label>كلمة المرور الحالية</label><input class="fi" type="password" placeholder="••••••••"></div>
+            <div class="fg"><label>الجديدة</label><input class="fi" type="password" placeholder="••••••••"></div>
+            <div class="fg"><label>تأكيد</label><input class="fi" type="password" placeholder="••••••••"></div>
+            <button class="btn-gold" onclick="toast('✅ تم تغيير كلمة المرور!')">🔒 تغيير</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- pc-wrap -->
+  </div><!-- main -->
+</div><!-- adminScreen -->
+
+<!-- ═══════════════════════════════════════
+  ③ CLIENT SCREEN
+═══════════════════════════════════════ -->
+<div id="clientScreen" class="screen">
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="clientSB">
+    <div class="sb-logo">
+      <div class="sb-icon">🏢</div>
+      <div><div class="sb-name">Goggle</div><span class="sb-role">🏢 حساب العميل</span></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">معارضي</div>
+      <button class="ni active" onclick="showPage('client','overview')"><span class="nico">🏠</span>الرئيسية</button>
+      <button class="ni" onclick="showPage('client','myexpos')"><span class="nico">🏛️</span>معارضي<span class="nbadge">3</span></button>
+      <button class="ni" onclick="showPage('client','create')"><span class="nico">✨</span>إنشاء معرض</button>
+      <div class="nav-sec">التحليلات</div>
+      <button class="ni" onclick="showPage('client','analytics')"><span class="nico">📊</span>إحصائياتي</button>
+      <button class="ni" onclick="showPage('client','visitors')"><span class="nico">👁️</span>سجل الزوار</button>
+      <div class="nav-sec">حسابي</div>
+      <button class="ni" onclick="showPage('client','billing')"><span class="nico">💳</span>الفواتير</button>
+      <button class="ni" onclick="showPage('client','profile')"><span class="nico">👤</span>ملفي الشخصي</button>
+    </nav>
+    <div class="sb-foot">
+      <div class="ucard" onclick="doLogout()">
+        <div class="uavatar" id="clientAvatar">ش</div>
+        <div><div class="uname" id="clientName">شركة الأطلس</div><div class="urole" id="clientEmail">client@goggle.dz</div></div>
+        <span class="logout-lbl">خروج</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:.8rem;">
+        <div class="hamburger" onclick="toggleSB('clientSB')"><span></span><span></span><span></span></div>
+        <div class="topbar-title" id="clientPageTitle">الرئيسية</div>
+      </div>
+      <div class="topbar-right">
+        <div class="notif">🔔<div class="notif-dot"></div></div>
+        <button class="tbtn" onclick="showPage('client','create')">✨ معرض جديد</button>
+      </div>
+    </div>
+    <div class="pc-wrap">
+
+      <!-- overview -->
+      <div class="page active" id="cp-overview">
+        <div class="ph"><h2>أهلاً، شركة الأطلس 👋</h2><p>ملخص أداء معارضك — يونيو 2025</p></div>
+        <div class="pld">
+          <div><h3>🚀 باقة Pro — نشطة</h3><p>تنتهي في 15 يناير 2026 · تجديد تلقائي</p></div>
+          <span class="plbadge">Pro ✓</span>
+        </div>
+        <div class="sg">
+          <div class="sc"><div class="sc-icon">🏛️</div><div class="sc-num">3</div><div class="sc-lbl">معارض نشطة</div><div class="sc-chg">من أصل 3 متاحة</div></div>
+          <div class="sc"><div class="sc-icon">👁️</div><div class="sc-num">1,247</div><div class="sc-lbl">زيارة هذا الشهر</div><div class="sc-chg up">▲ +34%</div></div>
+          <div class="sc"><div class="sc-icon">⏱️</div><div class="sc-num">4.2</div><div class="sc-lbl">دق متوسط الجلسة</div><div class="sc-chg up">▲ +12%</div></div>
+          <div class="sc"><div class="sc-icon">💬</div><div class="sc-num">89</div><div class="sc-lbl">رسالة من زوار</div><div class="sc-chg up">▲ +8 اليوم</div></div>
+        </div>
+        <div class="qa">
+          <div class="qb" onclick="showPage('client','create')"><span class="qi">✨</span><div class="ql">معرض جديد</div></div>
+          <div class="qb" onclick="showPage('client','analytics')"><span class="qi">📊</span><div class="ql">الإحصائيات</div></div>
+          <div class="qb" onclick="toast('🔗 تم نسخ رابط المعرض!')"><span class="qi">🔗</span><div class="ql">مشاركة المعرض</div></div>
+          <div class="qb" onclick="window.open('expo3d.html')"><span class="qi">🏛️</span><div class="ql">عرض 3D</div></div>
+        </div>
+        <div class="cc" style="margin-bottom:1.3rem"><h3>📈 الزيارات اليومية (آخر 7 أيام)</h3><div class="bars" id="clientChart"></div></div>
+      </div>
+
+      <!-- my expos -->
+      <div class="page" id="cp-myexpos">
+        <div class="ph"><h2>معارضي 🏛️</h2><p>إدارة معارضك الافتراضية</p></div>
+        <div class="exg">
+          <div class="exc">
+            <div class="exthumb" style="background:linear-gradient(135deg,#1a3a7a,#0d2050)">🏭</div>
+            <div class="exinfo">
+              <div class="exname">معرض الصناعة الجزائري 2025</div>
+              <div class="exmeta"><span>📅 30 يونيو</span><span class="badge bg">نشط</span></div>
+              <div class="exstats">
+                <div class="ems"><div class="ev">1,247</div><div class="el">زائر</div></div>
+                <div class="ems"><div class="ev">8</div><div class="el">جناح</div></div>
+                <div class="ems"><div class="ev">4.2د</div><div class="el">متوسط</div></div>
+              </div>
+              <div style="display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap;">
+                <button class="bsm be" onclick="toast('✏️ فتح محرر المعرض...')">✏️ تعديل</button>
+                <button class="bsm bv" onclick="toast('🔗 تم نسخ الرابط!')">🔗 مشاركة</button>
+                <button class="bsm bv" onclick="window.open('expo3d.html')">🏛️ عرض 3D</button>
+              </div>
+            </div>
+          </div>
+          <div class="exc">
+            <div class="exthumb" style="background:linear-gradient(135deg,#1a6a3a,#0d5020)">🌿</div>
+            <div class="exinfo">
+              <div class="exname">معرض المنتجات الزراعية</div>
+              <div class="exmeta"><span>📅 20 يونيو</span><span class="badge bg">نشط</span></div>
+              <div class="exstats">
+                <div class="ems"><div class="ev">534</div><div class="el">زائر</div></div>
+                <div class="ems"><div class="ev">5</div><div class="el">جناح</div></div>
+                <div class="ems"><div class="ev">3.1د</div><div class="el">متوسط</div></div>
+              </div>
+              <div style="display:flex;gap:.4rem;margin-top:.7rem;flex-wrap:wrap;">
+                <button class="bsm be" onclick="toast('✏️ فتح محرر المعرض...')">✏️ تعديل</button>
+                <button class="bsm bv" onclick="toast('🔗 تم نسخ الرابط!')">🔗 مشاركة</button>
+                <button class="bsm bv" onclick="window.open('expo3d.html')">🏛️ عرض 3D</button>
+              </div>
+            </div>
+          </div>
+          <div class="exc" style="border-style:dashed" onclick="showPage('client','create')">
+            <div class="exthumb" style="background:rgba(201,168,76,.05)">➕</div>
+            <div class="exinfo" style="text-align:center;padding:1.2rem">
+              <div class="exname" style="color:var(--gold)">إنشاء معرض جديد</div>
+              <div style="font-size:.78rem;color:var(--gray);margin-top:.4rem">معرض واحد متبقٍ في باقتك</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- create -->
+      <div class="page" id="cp-create">
+        <div class="ph"><h2>إنشاء معرض جديد ✨</h2><p>أنشئ معرضك في خطوات بسيطة</p></div>
+        <div class="dform">
+          <h3>📋 معلومات المعرض</h3>
+          <div class="fg"><label>اسم المعرض *</label><input class="fi" placeholder="معرض منتجاتنا 2025"></div>
+          <div class="fg"><label>التخصص</label>
+            <select class="fi"><option>🏭 صناعي وتجاري</option><option>🎓 تعليمي</option><option>✈️ سياحي</option><option>🎨 فني</option></select>
+          </div>
+          <div class="fg"><label>وصف المعرض</label><textarea class="fi" rows="3" placeholder="وصف موجز..."></textarea></div>
+          <div class="frow">
+            <div class="fg"><label>تاريخ الانطلاق</label><input class="fi" type="date"></div>
+            <div class="fg"><label>تاريخ الانتهاء</label><input class="fi" type="date"></div>
+          </div>
+          <div class="fg"><label>عدد الأجنحة (1-20)</label><input class="fi" type="number" value="5" min="1" max="20"></div>
+          <button class="btn-gold" onclick="toast('✅ تم إنشاء معرضك! سيتواصل معك فريقنا خلال 24 ساعة.')">🚀 إنشاء المعرض الآن</button>
+        </div>
+      </div>
+
+      <!-- analytics -->
+      <div class="page" id="cp-analytics">
+        <div class="ph"><h2>إحصائياتي 📊</h2><p>تحليل مفصل لأداء معارضك</p></div>
+        <div class="sg">
+          <div class="sc"><div class="sc-icon">👁️</div><div class="sc-num">1,781</div><div class="sc-lbl">إجمالي الزيارات</div><div class="sc-chg up">▲ +28%</div></div>
+          <div class="sc"><div class="sc-icon">🌍</div><div class="sc-num">14</div><div class="sc-lbl">ولاية مختلفة</div><div class="sc-chg up">▲ +3 جديدة</div></div>
+          <div class="sc"><div class="sc-icon">📱</div><div class="sc-num">67%</div><div class="sc-lbl">من الهاتف</div><div class="sc-chg">33% حاسوب</div></div>
+          <div class="sc"><div class="sc-icon">🔄</div><div class="sc-num">42%</div><div class="sc-lbl">زوار عائدون</div><div class="sc-chg up">▲ جيد جداً</div></div>
+        </div>
+        <div class="tc">
+          <div class="th"><h3>🏆 الأجنحة الأكثر زيارة</h3></div>
+          <table><thead><tr><th>الجناح</th><th>الزيارات</th><th>متوسط الوقت</th><th>التفاعل</th><th>التحويل</th></tr></thead>
+          <tbody>
+            <tr><td>🏆 المنتجات الرئيسية</td><td>487</td><td>5.2 دق</td><td><span class="badge bg">عالي</span></td><td>12%</td></tr>
+            <tr><td>📹 الفيديو التعريفي</td><td>324</td><td>3.8 دق</td><td><span class="badge bg">عالي</span></td><td>8%</td></tr>
+            <tr><td>📋 العروض والأسعار</td><td>289</td><td>4.1 دق</td><td><span class="badge bo">متوسط</span></td><td>18%</td></tr>
+            <tr><td>📞 جناح التواصل</td><td>147</td><td>2.3 دق</td><td><span class="badge bo">متوسط</span></td><td>25%</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- visitors -->
+      <div class="page" id="cp-visitors">
+        <div class="ph"><h2>سجل الزوار 👁️</h2><p>الزوار الذين أبدوا اهتماماً بمعارضك</p></div>
+        <div class="tc">
+          <div class="th"><h3>الزوار المسجلون (89)</h3><input class="tsearch" placeholder="🔍 بحث..."></div>
+          <table><thead><tr><th>الاسم</th><th>البريد</th><th>الولاية</th><th>الجناح المفضل</th><th>المدة</th><th>التاريخ</th><th>تواصل</th></tr></thead>
+          <tbody>
+            <tr><td>محمد الأمين</td><td>m.amine@gmail.com</td><td>الجزائر</td><td>المنتجات الرئيسية</td><td>7.2 دق</td><td>2025-06-05</td><td><button class="bsm bv" onclick="toast('💬 فتح محادثة...')">💬</button></td></tr>
+            <tr><td>فاطمة بن علي</td><td>f.benali@yahoo.fr</td><td>وهران</td><td>العروض والأسعار</td><td>5.1 دق</td><td>2025-06-05</td><td><button class="bsm bv" onclick="toast('💬 فتح محادثة...')">💬</button></td></tr>
+            <tr><td>يوسف حمدي</td><td>y.hamdi@hotmail.com</td><td>قسنطينة</td><td>الفيديو التعريفي</td><td>4.8 دق</td><td>2025-06-04</td><td><button class="bsm bv" onclick="toast('💬 فتح محادثة...')">💬</button></td></tr>
+            <tr><td>سارة بوزيد</td><td>s.bouzid@gmail.com</td><td>عنابة</td><td>جناح التواصل</td><td>3.2 دق</td><td>2025-06-04</td><td><button class="bsm bv" onclick="toast('💬 فتح محادثة...')">💬</button></td></tr>
+            <tr><td>كمال زروق</td><td>k.zarrouk@gmail.com</td><td>سطيف</td><td>المنتجات الرئيسية</td><td>6.0 دق</td><td>2025-06-03</td><td><button class="bsm bv" onclick="toast('💬 فتح محادثة...')">💬</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- billing -->
+      <div class="page" id="cp-billing">
+        <div class="ph"><h2>الفواتير والمدفوعات 💳</h2><p>تاريخ فواتيرك واشتراكاتك</p></div>
+        <div class="pld">
+          <div><h3>🚀 Pro — 45,000 دج/شهر</h3><p>الدفعة القادمة: 15 يوليو 2025</p></div>
+          <button class="tbtn" onclick="toast('🚀 جاري ترقية الباقة...')">⬆️ ترقية للـ Enterprise</button>
+        </div>
+        <div class="tc">
+          <div class="th"><h3>📋 سجل الفواتير</h3></div>
+          <table><thead><tr><th>رقم الفاتورة</th><th>الباقة</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th><th>تحميل</th></tr></thead>
+          <tbody>
+            <tr><td>#INV-2025-024</td><td>Pro — يونيو 2025</td><td>45,000 دج</td><td>2025-06-05</td><td><span class="badge bg">مدفوع</span></td><td><button class="bsm bv" onclick="toast('📥 جاري التحميل...')">📥 PDF</button></td></tr>
+            <tr><td>#INV-2025-018</td><td>Pro — مايو 2025</td><td>45,000 دج</td><td>2025-05-05</td><td><span class="badge bg">مدفوع</span></td><td><button class="bsm bv" onclick="toast('📥 جاري التحميل...')">📥 PDF</button></td></tr>
+            <tr><td>#INV-2025-012</td><td>Pro — أبريل 2025</td><td>45,000 دج</td><td>2025-04-05</td><td><span class="badge bg">مدفوع</span></td><td><button class="bsm bv" onclick="toast('📥 جاري التحميل...')">📥 PDF</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- profile -->
+      <div class="page" id="cp-profile">
+        <div class="ph"><h2>ملفي الشخصي 👤</h2><p>إدارة بيانات حسابك</p></div>
+        <div class="dgrid">
+          <div class="dform">
+            <h3>🏢 بيانات المؤسسة</h3>
+            <div class="fg"><label>اسم المؤسسة</label><input class="fi" value="شركة الأطلس للصناعات"></div>
+            <div class="fg"><label>القطاع</label><input class="fi" value="صناعي وتجاري"></div>
+            <div class="fg"><label>الولاية</label><input class="fi" value="الجزائر العاصمة"></div>
+            <div class="fg"><label>البريد</label><input class="fi" value="client@goggle.dz"></div>
+            <div class="fg"><label>الهاتف</label><input class="fi" value="+213 00 00 00 00"></div>
+            <button class="btn-gold" onclick="toast('✅ تم حفظ البيانات!')">💾 حفظ</button>
+          </div>
+          <div class="dform">
+            <h3>🔐 تغيير كلمة المرور</h3>
+            <div class="fg"><label>كلمة المرور الحالية</label><input class="fi" type="password" placeholder="••••••••"></div>
+            <div class="fg"><label>الجديدة</label><input class="fi" type="password" placeholder="••••••••"></div>
+            <div class="fg"><label>تأكيد</label><input class="fi" type="password" placeholder="••••••••"></div>
+            <button class="btn-gold" onclick="toast('✅ تم التغيير!')">🔒 تغيير</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- pc-wrap -->
+  </div><!-- main -->
+</div><!-- clientScreen -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let selPlanVal = 'pro';
+let curStep    = 1;
+let curRole    = null;
+
+// ═══════════════════════════════════════
+// AUTH TABS
+// ═══════════════════════════════════════
+function authTab(tab){
+  ['login','register','forgot'].forEach(t=>{
+    document.getElementById('af-'+t).classList.toggle('active', t===tab);
+  });
+  const tabs = document.querySelectorAll('.auth-tab');
+  tabs[0].classList.toggle('active', tab==='login');
+  tabs[1].classList.toggle('active', tab==='register');
+  if(tab==='forgot'){tabs[0].classList.remove('active');tabs[1].classList.remove('active');}
+  document.getElementById('demoHint').style.display = tab==='login' ? 'block' : 'none';
+  clearMsgs();
+  if(tab==='register'){ resetSteps(); document.getElementById('regSuccess').style.display='none'; }
+}
+
+function clearMsgs(){
+  document.querySelectorAll('.msg').forEach(m=>{m.className='msg';m.textContent='';});
+}
+function showMsg(id,type,txt){
+  const el=document.getElementById(id);
+  el.className='msg '+type; el.textContent=txt;
+}
+
+// ═══════════════════════════════════════
+// STEPS
+// ═══════════════════════════════════════
+function resetSteps(){
+  curStep=1;
+  document.querySelectorAll('.fstep').forEach(s=>s.classList.remove('active'));
+  document.getElementById('fst1').classList.add('active');
+  updateStepBar();
+}
+function updateStepBar(){
+  for(let i=1;i<=3;i++){
+    const d=document.getElementById('sd'+i);
+    d.className='sdot'+(i<curStep?' done':i===curStep?' active':'');
+  }
+  for(let i=1;i<=2;i++){
+    document.getElementById('sl'+i).className='sline'+(i<curStep?' done':'');
+  }
+}
+function nextSt(from){
+  if(!valStep(from)) return;
+  document.getElementById('fst'+from).classList.remove('active');
+  curStep=from+1;
+  document.getElementById('fst'+curStep).classList.add('active');
+  updateStepBar();
+}
+function prevSt(from){
+  document.getElementById('fst'+from).classList.remove('active');
+  curStep=from-1;
+  document.getElementById('fst'+curStep).classList.add('active');
+  updateStepBar();
+}
+function valStep(s){
+  if(s===1){
+    const name=v('r-name'),email=v('r-email'),phone=v('r-phone'),pass=v('r-pass'),pass2=v('r-pass2');
+    if(!name){showMsg('st1msg','err','الاسم مطلوب');return false;}
+    if(!email||!email.includes('@')){showMsg('st1msg','err','البريد غير صحيح');return false;}
+    if(!phone){showMsg('st1msg','err','رقم الهاتف مطلوب');return false;}
+    if(pass.length<8){showMsg('st1msg','err','كلمة المرور 8 أحرف على الأقل');return false;}
+    if(pass!==pass2){showMsg('st1msg','err','كلمتا المرور غير متطابقتين');return false;}
+  }
+  if(s===2){
+    if(!v('r-company')){showMsg('st2msg','err','اسم المؤسسة مطلوب');return false;}
+    if(!v('r-sector')){showMsg('st2msg','err','اختر القطاع');return false;}
+    if(!v('r-wilaya')){showMsg('st2msg','err','اختر الولاية');return false;}
+  }
+  showMsg('st'+(s===1?1:2)+'msg','','');
+  return true;
+}
+const v = id => document.getElementById(id)?.value?.trim()||'';
+
+// ═══════════════════════════════════════
+// PLAN
+// ═══════════════════════════════════════
+function selPlan(p){
+  selPlanVal=p;
+  ['starter','pro','enterprise'].forEach(x=>{
+    document.getElementById('pp-'+x).classList.toggle('sel',x===p);
+  });
+}
+
+// ═══════════════════════════════════════
+// PASSWORD STRENGTH
+// ═══════════════════════════════════════
+function chkPass(){
+  const p=v('r-pass'); let sc=0;
+  if(p.length>=8)sc++;
+  if(/[A-Za-z]/.test(p))sc++;
+  if(/[0-9]/.test(p))sc++;
+  if(/[^A-Za-z0-9]/.test(p))sc++;
+  const lvl=[
+    {w:'0%',c:'transparent',t:''},
+    {w:'25%',c:'var(--red)',t:'ضعيفة'},
+    {w:'50%',c:'var(--orange)',t:'مقبولة'},
+    {w:'75%',c:'var(--gold)',t:'جيدة'},
+    {w:'100%',c:'var(--green)',t:'قوية جداً ✓'},
+  ];
+  const f=document.getElementById('sfill'),tx=document.getElementById('stxt');
+  f.style.width=lvl[sc].w; f.style.background=lvl[sc].c;
+  tx.textContent=lvl[sc].t; tx.style.color=lvl[sc].c;
+}
+
+// ═══════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════
+async function doLogin(){
+  const email=v('l-email'), pass=document.getElementById('l-pass').value;
+  const btn=document.getElementById('loginBtn');
+  if(!email||!pass){showMsg('loginMsg','err','أدخل البريد وكلمة المرور');return;}
+  btn.disabled=true; btn.innerHTML='جاري الدخول... <span class="spin"></span>';
+  await sleep(1200);
+  showMsg('loginMsg','err','⚠️ لا يوجد اتصال بـ Supabase — استخدم الأزرار التجريبية أدناه');
+  btn.disabled=false; btn.innerHTML='دخول';
+}
+
+function demoEnter(role){
+  curRole=role;
+  go(role==='admin'?'adminScreen':'clientScreen');
+  setTimeout(buildCharts,300);
+}
+
+// ═══════════════════════════════════════
+// REGISTER
+// ═══════════════════════════════════════
+async function doRegister(){
+  if(!document.getElementById('r-terms').checked){showMsg('st3msg','err','يجب الموافقة على الشروط');return;}
+  const btn=document.getElementById('regBtn');
+  btn.disabled=true; btn.innerHTML='جاري الإنشاء... <span class="spin"></span>';
+  await sleep(1800);
+  // hide steps, show success
+  document.querySelectorAll('.fstep').forEach(s=>s.classList.remove('active'));
+  document.querySelector('.steps-bar').style.display='none';
+  document.getElementById('regSuccess').style.display='block';
+  btn.disabled=false; btn.innerHTML='🚀 إنشاء حسابي';
+}
+
+// ═══════════════════════════════════════
+// FORGOT
+// ═══════════════════════════════════════
+async function doForgot(){
+  const email=v('f-email');
+  if(!email){showMsg('forgotMsg','err','أدخل بريدك الإلكتروني');return;}
+  await sleep(1000);
+  showMsg('forgotMsg','ok','✅ تم الإرسال! تحقق من بريدك '+email);
+}
+
+// ═══════════════════════════════════════
+// LOGOUT
+// ═══════════════════════════════════════
+function doLogout(){
+  go('authScreen');
+  authTab('login');
+}
+
+// ═══════════════════════════════════════
+// SCREEN SWITCH
+// ═══════════════════════════════════════
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ═══════════════════════════════════════
+// PAGE NAVIGATION
+// ═══════════════════════════════════════
+const pageTitles={
+  admin:{overview:'لوحة المعلومات',clients:'إدارة العملاء',expos:'المعارض النشطة',revenue:'الإيرادات',subs:'الاشتراكات',settings:'الإعدادات'},
+  client:{overview:'الرئيسية',myexpos:'معارضي',create:'معرض جديد',analytics:'إحصائياتي',visitors:'سجل الزوار',billing:'الفواتير',profile:'ملفي الشخصي'}
+};
+
+function showPage(role,page){
+  const prefix = role==='admin'?'ap':'cp';
+  document.querySelectorAll(`#${role}Screen .page`).forEach(p=>p.classList.remove('active'));
+  document.getElementById(`${prefix}-${page}`).classList.add('active');
+  document.querySelectorAll(`#${role}Screen .ni`).forEach(n=>n.classList.remove('active'));
+  const title=pageTitles[role][page]||page;
+  document.getElementById(`${role}PageTitle`).textContent=title;
+  // highlight nav item
+  document.querySelectorAll(`#${role}Screen .ni`).forEach(n=>{
+    if(n.textContent.trim().startsWith(title.substring(0,3))) n.classList.add('active');
+  });
+  document.getElementById(`${role}SB`).classList.remove('open');
+  if(page==='overview') buildCharts();
+}
+
+// ═══════════════════════════════════════
+// SIDEBAR TOGGLE (mobile)
+// ═══════════════════════════════════════
+function toggleSB(id){document.getElementById(id).classList.toggle('open');}
+
+// ═══════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════
+function buildCharts(){
+  buildBar('adminChart',[55,140,300,416,561,735,950],['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو'],'linear-gradient(180deg,var(--gold),rgba(201,168,76,.3))');
+  buildBar('clientChart',[120,95,180,210,165,247,310],['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],'linear-gradient(180deg,var(--cyan),rgba(0,212,255,.3))');
+}
+function buildBar(id,data,labels,grad){
+  const el=document.getElementById(id);
+  if(!el||el.children.length) return;
+  const mx=Math.max(...data);
+  data.forEach((v,i)=>{
+    const w=document.createElement('div'); w.className='bwrap';
+    const b=document.createElement('div'); b.className='bar';
+    b.style.cssText=`height:0;background:${grad}`;
+    const l=document.createElement('div'); l.className='blbl'; l.textContent=labels[i];
+    w.appendChild(b); w.appendChild(l); el.appendChild(w);
+    setTimeout(()=>b.style.height=Math.round(v/mx*120)+'px',100+i*80);
+  });
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+</script>
+<nav class="ev-nav">
+<a href="index.html">🌐 <span class="ev-lbl">الرئيسية</span></a>
+<a href="app.html" class="active">🔐 <span class="ev-lbl">الدخول</span></a>
+<a href="visitor.html">🎫 <span class="ev-lbl">بوابة الزوار</span></a>
+<a href="expo3d.html">🏛️ <span class="ev-lbl">المعرض 3D</span></a>
+<a href="features.html">✨ <span class="ev-lbl">الميزات</span></a>
+</nav>
+</body>
+</html>

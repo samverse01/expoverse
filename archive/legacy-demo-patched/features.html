@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goggle — الميزات المتقدمة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a0f2e;--navy2:#0d1540;--blue:#1a2a7a;
+  --gold:#c9a84c;--gold2:#e8c76a;--gold3:#f5e0a0;
+  --cyan:#00d4ff;--green:#00c853;--red:#ff4444;--orange:#ff9800;
+  --white:#f8f6f0;--gray:#8892b0;
+  --card:rgba(255,255,255,0.04);--border:rgba(201,168,76,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--navy);color:var(--white);direction:rtl;min-height:100vh;}
+
+/* ══ SCREENS ══ */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:block;}
+
+/* ══ NAV ══ */
+.demo-nav{
+  background:rgba(13,21,64,.95);border-bottom:1px solid var(--border);
+  padding:.8rem 2rem;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);flex-wrap:wrap;gap:.5rem;
+}
+.demo-nav .logo{display:flex;align-items:center;gap:.6rem;font-weight:900;font-size:1.1rem;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.demo-nav .logo span{font-size:1.3rem;}
+.nav-btns{display:flex;gap:.5rem;flex-wrap:wrap;}
+.nbtn{padding:.4rem 1rem;border-radius:8px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;
+  font-size:.82rem;font-weight:600;transition:all .2s;}
+.nbtn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);}
+.nbtn-outline{background:transparent;border:1px solid var(--border);color:var(--white);}
+.nbtn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.nbtn-active{background:rgba(201,168,76,.15);border:1px solid var(--gold);color:var(--gold);}
+
+/* ══ HOME ══ */
+#homeScreen{
+  background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(26,42,122,.6) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 50% at 80% 80%,rgba(201,168,76,.12) 0%,transparent 60%),var(--navy);
+}
+.home-hero{text-align:center;padding:5rem 2rem 3rem;}
+.home-hero h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;font-family:'Tajawal',sans-serif;margin-bottom:1rem;}
+.home-hero h1 .g{background:linear-gradient(135deg,var(--gold),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.home-hero p{color:var(--gray);font-size:1.05rem;max-width:600px;margin:0 auto 2.5rem;line-height:1.8;}
+.features-showcase{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;max-width:900px;margin:0 auto;padding:0 2rem 4rem;}
+.fs-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;
+  cursor:pointer;transition:all .3s;text-align:right;}
+.fs-card:hover{border-color:rgba(201,168,76,.5);transform:translateY(-5px);background:rgba(26,42,122,.2);}
+.fs-icon{font-size:2.5rem;margin-bottom:1rem;display:block;}
+.fs-title{font-size:1.1rem;font-weight:700;margin-bottom:.5rem;}
+.fs-desc{font-size:.85rem;color:var(--gray);line-height:1.6;}
+.fs-tag{display:inline-block;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);
+  padding:.2rem .7rem;border-radius:20px;font-size:.72rem;font-weight:700;margin-top:.8rem;}
+
+/* ══ SHARED ══ */
+.page-wrap{max-width:1100px;margin:0 auto;padding:2rem;}
+.page-title{font-size:1.6rem;font-weight:900;font-family:'Tajawal',sans-serif;margin-bottom:.4rem;}
+.page-sub{color:var(--gray);font-size:.88rem;margin-bottom:2rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.2rem;}
+.card h3{font-size:.95rem;font-weight:700;margin-bottom:1.2rem;color:var(--gold2);}
+.btn-g{padding:.7rem 1.5rem;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;
+  border-radius:10px;color:var(--navy);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .3s;}
+.btn-g:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(201,168,76,.4);}
+.btn-o{padding:.7rem 1.5rem;background:transparent;border:1px solid var(--border);border-radius:10px;
+  color:var(--white);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-o:hover{border-color:var(--gold);color:var(--gold);}
+
+/* ══════════════════════════════════════
+   1. BOOTH BUILDER
+══════════════════════════════════════ */
+#builderScreen{}
+.builder-layout{display:grid;grid-template-columns:280px 1fr;gap:1.2rem;align-items:start;}
+.builder-tools{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.2rem;position:sticky;top:80px;}
+.tool-section{margin-bottom:1.5rem;}
+.tool-section h4{font-size:.82rem;font-weight:700;color:var(--gold2);margin-bottom:.8rem;text-transform:uppercase;letter-spacing:1px;}
+.tool-btn{width:100%;padding:.65rem .9rem;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:8px;color:var(--white);font-family:'Cairo',sans-serif;font-size:.82rem;
+  cursor:pointer;transition:all .2s;text-align:right;margin-bottom:.4rem;display:flex;align-items:center;gap:.6rem;}
+.tool-btn:hover{border-color:var(--gold);background:rgba(201,168,76,.08);}
+.tool-btn .ticon{font-size:1.1rem;}
+.color-row{display:flex;gap:.5rem;flex-wrap:wrap;}
+.cbox{width:28px;height:28px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:all .2s;flex-shrink:0;}
+.cbox:hover,.cbox.sel{border-color:var(--white);transform:scale(1.1);}
+.range-wrap label{font-size:.78rem;color:var(--gray);display:flex;justify-content:space-between;margin-bottom:.3rem;}
+input[type=range]{width:100%;accent-color:var(--gold);}
+.fi-sm{width:100%;padding:.55rem .8rem;background:rgba(255,255,255,.06);border:1px solid rgba(201,168,76,.2);
+  border-radius:8px;color:var(--white);font-family:'Cairo',sans-serif;font-size:.82rem;outline:none;margin-bottom:.4rem;}
+.fi-sm:focus{border-color:var(--gold);}
+/* booth preview */
+.booth-preview{background:linear-gradient(180deg,#0a1a3a 0%,#0d1540 100%);
+  border:1px solid var(--border);border-radius:16px;overflow:hidden;position:relative;min-height:500px;}
+.preview-label{position:absolute;top:1rem;right:1rem;background:rgba(0,0,0,.6);
+  border:1px solid var(--border);border-radius:8px;padding:.3rem .8rem;font-size:.75rem;color:var(--gold2);}
+.booth-stage{display:flex;align-items:flex-end;justify-content:center;min-height:400px;padding:2rem;position:relative;}
+/* 3D booth */
+.b3d{
+  width:300px;height:220px;position:relative;
+  transform:perspective(600px) rotateX(5deg);
+  transition:all .5s;
+}
+.b3d-back{
+  position:absolute;inset:0;border-radius:8px 8px 0 0;
+  background:var(--bcolor,#1a3a7a);
+  border:2px solid rgba(201,168,76,.3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;
+}
+.b3d-roof{
+  position:absolute;top:-12px;right:-6px;left:-6px;height:14px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:4px;
+}
+.b3d-floor{
+  position:absolute;bottom:-10px;right:-20px;left:-20px;height:10px;
+  background:rgba(201,168,76,.2);border-radius:2px;
+  transform:perspective(200px) rotateX(60deg);
+}
+.b3d-sign{
+  position:absolute;top:-45px;right:10%;left:10%;
+  background:rgba(13,21,64,.9);border:1px solid var(--gold);
+  border-radius:8px;padding:.4rem .8rem;text-align:center;
+  font-size:.78rem;font-weight:700;color:var(--gold2);
+}
+.b3d-icon{font-size:3rem;}
+.b3d-name{font-size:.85rem;font-weight:700;color:var(--white);}
+.b3d-tag{font-size:.7rem;color:rgba(255,255,255,.6);}
+/* items in booth */
+.booth-items{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem;}
+.bi{width:50px;height:50px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;
+  transition:all .2s;position:relative;}
+.bi:hover{background:rgba(201,168,76,.15);border-color:var(--gold);}
+.bi-label{position:absolute;bottom:-18px;font-size:.55rem;color:var(--gray);white-space:nowrap;}
+/* floor grid */
+.preview-floor{
+  position:absolute;bottom:0;left:0;right:0;height:80px;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.4));
+  background-image:linear-gradient(rgba(201,168,76,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(201,168,76,.05) 1px,transparent 1px);
+  background-size:30px 30px;
+}
+/* visitors in preview */
+.preview-visitor{
+  position:absolute;bottom:85px;font-size:1.5rem;
+  animation:walk linear infinite;
+}
+@keyframes walk{0%{left:-5%;}100%{left:105%;}}
+
+/* booth element palette */
+.elem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;}
+.elem-btn{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;
+  padding:.5rem;text-align:center;cursor:pointer;transition:all .2s;font-size:1.1rem;}
+.elem-btn:hover{border-color:var(--gold);background:rgba(201,168,76,.08);}
+.elem-btn span{display:block;font-size:.62rem;color:var(--gray);margin-top:.2rem;}
+
+/* ══════════════════════════════════════
+   2. CHATBOT
+══════════════════════════════════════ */
+#chatbotScreen{}
+.chat-layout{display:grid;grid-template-columns:1fr 340px;gap:1.2rem;align-items:start;}
+.chat-main{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;height:580px;}
+.chat-header{padding:1rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.8rem;}
+.bot-avatar{width:40px;height:40px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.bot-name{font-size:.95rem;font-weight:700;}
+.bot-status{font-size:.75rem;color:var(--green);display:flex;align-items:center;gap:.3rem;}
+.bot-status::before{content:'●';font-size:.6rem;}
+.chat-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.8rem;}
+.chat-msgs::-webkit-scrollbar{width:4px;}
+.chat-msgs::-webkit-scrollbar-track{background:transparent;}
+.chat-msgs::-webkit-scrollbar-thumb{background:rgba(201,168,76,.3);border-radius:2px;}
+.msg-bubble{max-width:80%;padding:.7rem 1rem;border-radius:14px;font-size:.86rem;line-height:1.6;animation:msgPop .3s ease;}
+@keyframes msgPop{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.msg-bot{background:rgba(26,42,122,.5);border:1px solid rgba(201,168,76,.15);border-radius:14px 14px 14px 2px;align-self:flex-start;}
+.msg-user{background:linear-gradient(135deg,rgba(201,168,76,.25),rgba(232,199,106,.15));border:1px solid rgba(201,168,76,.3);border-radius:14px 14px 2px 14px;align-self:flex-end;text-align:right;}
+.msg-time{font-size:.65rem;color:var(--gray);margin-top:.3rem;}
+.typing{display:flex;align-items:center;gap:.3rem;padding:.5rem .8rem;}
+.typing-dot{width:6px;height:6px;background:var(--gray);border-radius:50%;animation:typingAnim 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes typingAnim{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);opacity:.5;}}
+.chat-input-wrap{padding:.8rem;border-top:1px solid var(--border);display:flex;gap:.6rem;}
+.chat-input{flex:1;padding:.65rem 1rem;background:rgba(255,255,255,.06);border:1px solid var(--border);
+  border-radius:10px;color:var(--white);font-family:'Cairo',sans-serif;font-size:.88rem;outline:none;}
+.chat-input:focus{border-color:var(--gold);}
+.chat-send{padding:.65rem 1.1rem;background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;
+  border-radius:10px;color:var(--navy);font-size:1rem;cursor:pointer;transition:all .2s;flex-shrink:0;}
+.chat-send:hover{transform:scale(1.05);}
+/* quick replies */
+.quick-replies{padding:.5rem 1rem;display:flex;gap:.4rem;flex-wrap:wrap;border-bottom:1px solid var(--border);}
+.qr{padding:.3rem .7rem;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);
+  border-radius:20px;font-size:.75rem;color:var(--gold2);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.qr:hover{background:rgba(201,168,76,.2);}
+/* chatbot sidebar */
+.chat-sidebar{}
+.stat-mini{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:.8rem;}
+.stat-mini h4{font-size:.78rem;color:var(--gray);margin-bottom:.8rem;font-weight:700;}
+.sm-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;}
+.sm-label{font-size:.78rem;color:var(--gray);}
+.sm-val{font-size:.88rem;font-weight:700;color:var(--gold2);}
+.faq-item{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;
+  margin-bottom:.4rem;overflow:hidden;}
+.faq-q{padding:.6rem .9rem;font-size:.78rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+.faq-q:hover{background:rgba(201,168,76,.06);}
+.faq-a{padding:0 .9rem;font-size:.75rem;color:var(--gray);line-height:1.5;max-height:0;overflow:hidden;transition:all .3s;}
+.faq-a.open{padding:.6rem .9rem;max-height:100px;}
+
+/* ══════════════════════════════════════
+   3. EXPO DETAILS
+══════════════════════════════════════ */
+#detailsScreen{}
+.expo-hero{
+  background:linear-gradient(135deg,#0d1a50,#1a2a7a);border:1px solid var(--border);
+  border-radius:20px;padding:2.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden;
+}
+.expo-hero::before{content:'🏭';position:absolute;left:2rem;top:50%;transform:translateY(-50%);
+  font-size:8rem;opacity:.1;}
+.expo-hero-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(0,200,83,.15);
+  border:1px solid rgba(0,200,83,.3);border-radius:20px;padding:.3rem .9rem;font-size:.78rem;color:var(--green);margin-bottom:1rem;}
+.expo-hero h1{font-size:1.8rem;font-weight:900;font-family:'Tajawal',sans-serif;margin-bottom:.5rem;}
+.expo-hero p{color:var(--gray);font-size:.9rem;line-height:1.7;max-width:500px;margin-bottom:1.5rem;}
+.expo-meta-row{display:flex;gap:1.5rem;flex-wrap:wrap;}
+.expo-meta-item{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--gray);}
+.expo-meta-item strong{color:var(--white);}
+.expo-actions{display:flex;gap:.8rem;margin-top:1.5rem;flex-wrap:wrap;}
+/* live bar */
+.live-bar{background:rgba(0,200,83,.08);border:1px solid rgba(0,200,83,.2);border-radius:12px;
+  padding:.8rem 1.2rem;display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.live-dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:livePulse 2s infinite;}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 rgba(0,200,83,.4);}50%{box-shadow:0 0 0 6px rgba(0,200,83,0);}}
+.live-num{font-size:1.2rem;font-weight:700;color:var(--green);font-family:'Tajawal',sans-serif;}
+.live-lbl{font-size:.8rem;color:var(--gray);}
+/* booths grid */
+.booths-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem;}
+.booth-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .3s;cursor:pointer;}
+.booth-card:hover{border-color:rgba(201,168,76,.4);transform:translateY(-4px);}
+.bc-thumb{height:90px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;
+  background:linear-gradient(135deg,#1a3a7a,#0d2050);}
+.bc-info{padding:.9rem;}
+.bc-name{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.bc-company{font-size:.75rem;color:var(--gold2);}
+.bc-stats{display:flex;gap:.8rem;margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--border);}
+.bc-stat{flex:1;text-align:center;}
+.bc-stat .v{font-size:.9rem;font-weight:700;color:var(--gold);}
+.bc-stat .l{font-size:.62rem;color:var(--gray);}
+/* ratings section */
+.rating-overview{display:flex;gap:2rem;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;}
+.big-rating{text-align:center;}
+.big-rating .num{font-size:3.5rem;font-weight:900;color:var(--gold);font-family:'Tajawal',sans-serif;line-height:1;}
+.big-rating .stars{color:var(--gold);font-size:1.2rem;margin:.3rem 0;}
+.big-rating .cnt{font-size:.78rem;color:var(--gray);}
+.rating-bars{flex:1;}
+.rb-row{display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem;}
+.rb-lbl{font-size:.75rem;color:var(--gray);width:20px;text-align:center;flex-shrink:0;}
+.rb-bar{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+.rb-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px;transition:width .5s;}
+.rb-cnt{font-size:.72rem;color:var(--gray);width:25px;text-align:left;flex-shrink:0;}
+/* review cards */
+.reviews-list{display:flex;flex-direction:column;gap:.8rem;}
+.review-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;}
+.rc-header{display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem;}
+.rc-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--navy2));
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.rc-name{font-size:.85rem;font-weight:700;}
+.rc-stars{color:var(--gold);font-size:.8rem;}
+.rc-date{font-size:.72rem;color:var(--gray);margin-right:auto;}
+.rc-text{font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.6;}
+
+/* ══════════════════════════════════════
+   4. RATINGS
+══════════════════════════════════════ */
+#ratingsScreen{}
+.rating-form{max-width:500px;margin:0 auto;}
+.star-select{display:flex;gap:.5rem;margin-bottom:1.2rem;justify-content:center;}
+.star-btn{font-size:2.5rem;cursor:pointer;transition:all .2s;opacity:.3;background:none;border:none;}
+.star-btn.active,.star-btn:hover{opacity:1;transform:scale(1.15);}
+.rating-cats{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.2rem;}
+.rcat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.8rem;}
+.rcat label{font-size:.78rem;color:var(--gray);display:block;margin-bottom:.4rem;}
+.rcat-stars{display:flex;gap:.2rem;}
+.rcat-star{font-size:1.2rem;cursor:pointer;opacity:.3;transition:all .1s;}
+.rcat-star.on{opacity:1;}
+.reviews-showcase{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:1.5rem;}
+
+/* ══════════════════════════════════════
+   5. REPORT
+══════════════════════════════════════ */
+#reportScreen{}
+.report-preview{background:#fff;color:#222;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4);}
+.rp-header{background:linear-gradient(135deg,#0a0f2e,#1a2a7a);color:#fff;padding:2rem;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.rp-logo{font-size:1.4rem;font-weight:900;color:#c9a84c;font-family:'Tajawal',sans-serif;}
+.rp-title{font-size:.85rem;opacity:.7;margin-top:.2rem;}
+.rp-body{padding:2rem;}
+.rp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.rp-kpi{background:#f8f9ff;border-radius:10px;padding:1rem;text-align:center;border:1px solid #e8ecf8;}
+.rp-kpi .rv{font-size:1.8rem;font-weight:900;color:#1a2a7a;font-family:'Tajawal',sans-serif;}
+.rp-kpi .rl{font-size:.72rem;color:#666;margin-top:.2rem;}
+.rp-kpi .rch{font-size:.7rem;color:#00c853;margin-top:.2rem;}
+.rp-section{margin-bottom:1.5rem;}
+.rp-section h3{font-size:.95rem;font-weight:700;color:#1a2a7a;border-right:3px solid #c9a84c;padding-right:.8rem;margin-bottom:.8rem;}
+.rp-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+.rp-table th{background:#f0f3fb;color:#555;padding:.6rem .8rem;text-align:right;border-bottom:2px solid #e8ecf8;}
+.rp-table td{padding:.55rem .8rem;border-bottom:1px solid #f0f0f0;color:#333;}
+.rp-table tr:last-child td{border-bottom:none;}
+.rp-bar-chart{margin:.8rem 0;}
+.rp-bc-row{display:flex;align-items:center;gap:.8rem;margin-bottom:.5rem;}
+.rp-bc-lbl{width:100px;font-size:.72rem;color:#444;text-align:right;flex-shrink:0;}
+.rp-bc-bar{flex:1;height:18px;background:#f0f3fb;border-radius:4px;overflow:hidden;}
+.rp-bc-fill{height:100%;background:linear-gradient(90deg,#c9a84c,#e8c76a);border-radius:4px;transition:width .8s ease;}
+.rp-bc-val{font-size:.72rem;color:#666;width:40px;text-align:left;flex-shrink:0;}
+.rp-footer{background:#f8f9ff;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;
+  font-size:.72rem;color:#666;border-top:1px solid #e8ecf8;flex-wrap:wrap;gap:.5rem;}
+.rp-badge{background:linear-gradient(135deg,#c9a84c,#e8c76a);color:#0a0f2e;padding:.2rem .7rem;border-radius:20px;font-weight:700;}
+.report-actions{display:flex;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+
+/* ══ TOAST ══ */
+#toast{position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%) translateY(100px);
+  background:rgba(13,21,64,.97);border:1px solid var(--gold);border-radius:12px;
+  padding:.7rem 1.4rem;font-size:.88rem;z-index:9999;transition:transform .3s;backdrop-filter:blur(20px);}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* mobile */
+@media(max-width:768px){
+  .builder-layout,.chat-layout,.rating-cats,.reviews-showcase{grid-template-columns:1fr;}
+  .booths-grid{grid-template-columns:1fr 1fr;}
+  .rp-kpis{grid-template-columns:1fr 1fr;}
+  .features-showcase{grid-template-columns:1fr;}
+  .b3d{width:220px;height:170px;}
+  .expo-meta-row{gap:.8rem;}
+}
+</style>
+
+
+<style>
+.ev-nav{
+  position:fixed !important;bottom:1.2rem !important;left:50% !important;right:auto !important;
+  top:auto !important;transform:translateX(-50%) !important;z-index:99999 !important;
+  background:rgba(10,15,46,0.96) !important;border:1px solid rgba(201,168,76,0.4) !important;
+  border-radius:50px !important;padding:.45rem !important;display:flex !important;
+  flex-direction:row !important;gap:.3rem !important;backdrop-filter:blur(20px) !important;
+  box-shadow:0 8px 32px rgba(0,0,0,.5) !important;width:auto !important;max-width:95vw !important;
+  min-width:unset !important;height:auto !important;margin:0 !important;align-items:center !important;
+  flex-wrap:wrap;justify-content:center;
+}
+.ev-nav a{
+  padding:.45rem .8rem !important;border-radius:40px !important;text-decoration:none !important;
+  font-family:'Cairo',sans-serif !important;font-size:.74rem !important;font-weight:600 !important;
+  color:rgba(255,255,255,.65) !important;transition:all .2s !important;white-space:nowrap !important;
+  display:inline-flex !important;align-items:center !important;gap:.3rem !important;
+  line-height:1 !important;width:auto !important;
+}
+.ev-nav a:hover{background:rgba(201,168,76,.15) !important;color:#e8c76a !important;}
+.ev-nav a.active{background:linear-gradient(135deg,#c9a84c,#e8c76a) !important;color:#0a0f2e !important;}
+@media(max-width:700px){
+  .ev-nav{bottom:.7rem !important;padding:.3rem !important;max-width:92vw !important;}
+  .ev-nav a{padding:.3rem .5rem !important;font-size:.65rem !important;}
+  .ev-lbl{display:none !important;}
+}
+</style>
+</head>
+<body><div role="status" style="position:fixed;top:0;left:0;right:0;z-index:100000;pointer-events:none;background:#c9a84c;color:#0a0f2e;font:600 .78rem Cairo,sans-serif;text-align:center;padding:.2rem .5rem">نسخة تجريبية — البيانات المعروضة أمثلة، ولا يُحفظ ولا يُدفع شيء فعلياً</div>
+
+<!-- ══ DEMO NAV ══ -->
+<div class="demo-nav">
+  <div class="logo"><span>🌐</span> Goggle</div>
+  <div class="nav-btns">
+    <button class="nbtn nbtn-active" id="nb-home" onclick="goScreen('home')">🏠 الرئيسية</button>
+    <button class="nbtn nbtn-outline" id="nb-builder" onclick="goScreen('builder')">🏗️ Builder الأجنحة</button>
+    <button class="nbtn nbtn-outline" id="nb-chatbot" onclick="goScreen('chatbot')">🤖 Chatbot ذكي</button>
+    <button class="nbtn nbtn-outline" id="nb-details" onclick="goScreen('details')">🏛️ تفاصيل المعرض</button>
+    <button class="nbtn nbtn-outline" id="nb-ratings" onclick="goScreen('ratings')">⭐ التقييمات</button>
+    <button class="nbtn nbtn-outline" id="nb-report" onclick="goScreen('report')">📊 تقرير PDF</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  HOME
+══════════════════════════════════════ -->
+<div id="homeScreen" class="screen active">
+  <div class="home-hero">
+    <h1>الميزات المتقدمة<br><span class="g">Goggle 2025</span></h1>
+    <p>اضغط على أي ميزة أدناه لترى كيف تعمل — كل شيء مبني بالكامل وجاهز للعرض أمام اللجنة.</p>
+  </div>
+  <div class="features-showcase">
+    <div class="fs-card" onclick="goScreen('builder')">
+      <span class="fs-icon">🏗️</span>
+      <div class="fs-title">Builder الأجنحة التفاعلي</div>
+      <div class="fs-desc">العميل يبني جناحه بنفسه بالسحب والإفلات — يختار الألوان والأيقونات والعناصر في الوقت الفعلي.</div>
+      <div class="fs-tag">No-Code Builder</div>
+    </div>
+    <div class="fs-card" onclick="goScreen('chatbot')">
+      <span class="fs-icon">🤖</span>
+      <div class="fs-title">Chatbot ذكي بالعربية</div>
+      <div class="fs-desc">مساعد افتراضي يرد على أسئلة الزوار تلقائياً، يعرّفهم بالمعرض ويوجههم للأجنحة المناسبة.</div>
+      <div class="fs-tag">AI Powered</div>
+    </div>
+    <div class="fs-card" onclick="goScreen('details')">
+      <span class="fs-icon">🏛️</span>
+      <div class="fs-title">صفحة تفاصيل المعرض</div>
+      <div class="fs-desc">صفحة كاملة لكل معرض مع الأجنحة والإحصائيات المباشرة والتقييمات وإمكانية التسجيل.</div>
+      <div class="fs-tag">Live Preview</div>
+    </div>
+    <div class="fs-card" onclick="goScreen('ratings')">
+      <span class="fs-icon">⭐</span>
+      <div class="fs-title">نظام التقييمات</div>
+      <div class="fs-desc">الزوار يقيّمون الأجنحة والمعارض بالنجوم، مما يبني ثقة العملاء الجدد ويحسّن جودة المحتوى.</div>
+      <div class="fs-tag">Social Proof</div>
+    </div>
+  </div>
+  <div style="text-align:center;padding-bottom:3rem;">
+    <div class="fs-card" style="max-width:400px;margin:0 auto;" onclick="goScreen('report')">
+      <span class="fs-icon">📊</span>
+      <div class="fs-title">تقرير المعرض التلقائي</div>
+      <div class="fs-desc">بعد انتهاء كل معرض، تُنشئ المنصة تقريراً احترافياً بالإحصائيات الكاملة قابل للطباعة والمشاركة.</div>
+      <div class="fs-tag">Auto Report</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+  1. BOOTH BUILDER
+══════════════════════════════════════ -->
+<div id="builderScreen" class="screen">
+<div class="page-wrap">
+  <div class="page-title">🏗️ Builder الأجنحة التفاعلي</div>
+  <div class="page-sub">صمّم جناحك كما تريد — كل تغيير يظهر فورياً في المعاينة</div>
+  <div class="builder-layout">
+
+    <!-- Tools -->
+    <div class="builder-tools">
+      <div class="tool-section">
+        <h4>🎨 لون الجناح</h4>
+        <div class="color-row" id="colorPicker">
+          <div class="cbox sel" style="background:#1a3a7a" onclick="setBColor('#1a3a7a',this)"></div>
+          <div class="cbox" style="background:#2d1b69" onclick="setBColor('#2d1b69',this)"></div>
+          <div class="cbox" style="background:#1a5c2d" onclick="setBColor('#1a5c2d',this)"></div>
+          <div class="cbox" style="background:#6b3a1f" onclick="setBColor('#6b3a1f',this)"></div>
+          <div class="cbox" style="background:#1a4a5c" onclick="setBColor('#1a4a5c',this)"></div>
+          <div class="cbox" style="background:#5c1a3a" onclick="setBColor('#5c1a3a',this)"></div>
+          <div class="cbox" style="background:#3a3a1a" onclick="setBColor('#3a3a1a',this)"></div>
+          <div class="cbox" style="background:#0d1540" onclick="setBColor('#0d1540',this)"></div>
+        </div>
+      </div>
+      <div class="tool-section">
+        <h4>🏷️ اسم الجناح</h4>
+        <input class="fi-sm" id="boothName" placeholder="مثال: جناح المنتجات" value="جناح المنتجات الرئيسية" oninput="updateBooth()">
+        <input class="fi-sm" id="boothCompany" placeholder="اسم الشركة" value="شركة الأطلس" oninput="updateBooth()">
+      </div>
+      <div class="tool-section">
+        <h4>🎭 أيقونة الجناح</h4>
+        <div class="elem-grid">
+          <div class="elem-btn active" onclick="setBIcon('🏭',this)">🏭<span>صناعة</span></div>
+          <div class="elem-btn" onclick="setBIcon('💻',this)">💻<span>تقنية</span></div>
+          <div class="elem-btn" onclick="setBIcon('🌿',this)">🌿<span>زراعة</span></div>
+          <div class="elem-btn" onclick="setBIcon('🎨',this)">🎨<span>فن</span></div>
+          <div class="elem-btn" onclick="setBIcon('⚽',this)">⚽<span>رياضة</span></div>
+          <div class="elem-btn" onclick="setBIcon('🏥',this)">🏥<span>صحة</span></div>
+          <div class="elem-btn" onclick="setBIcon('✈️',this)">✈️<span>سياحة</span></div>
+          <div class="elem-btn" onclick="setBIcon('🎓',this)">🎓<span>تعليم</span></div>
+          <div class="elem-btn" onclick="setBIcon('🏗️',this)">🏗️<span>بناء</span></div>
+        </div>
+      </div>
+      <div class="tool-section">
+        <h4>📦 عناصر الجناح</h4>
+        <div class="elem-grid">
+          <div class="elem-btn" onclick="addElem('🖼️','صورة')">🖼️<span>صورة</span></div>
+          <div class="elem-btn" onclick="addElem('📹','فيديو')">📹<span>فيديو</span></div>
+          <div class="elem-btn" onclick="addElem('📋','كتالوج')">📋<span>كتالوج</span></div>
+          <div class="elem-btn" onclick="addElem('💬','دردشة')">💬<span>دردشة</span></div>
+          <div class="elem-btn" onclick="addElem('📞','اتصال')">📞<span>اتصال</span></div>
+          <div class="elem-btn" onclick="addElem('🛒','متجر')">🛒<span>متجر</span></div>
+        </div>
+      </div>
+      <div class="tool-section">
+        <h4>📐 حجم الجناح</h4>
+        <div class="range-wrap">
+          <label>الحجم <span id="sizeVal">متوسط</span></label>
+          <input type="range" min="1" max="3" value="2" id="sizeRange" oninput="updateSize()">
+        </div>
+      </div>
+      <button class="btn-g" style="width:100%;margin-top:.5rem" onclick="saveBooth()">💾 حفظ التصميم</button>
+      <button class="btn-o" style="width:100%;margin-top:.5rem" onclick="resetBooth()">🔄 إعادة تعيين</button>
+    </div>
+
+    <!-- Preview -->
+    <div>
+      <div class="booth-preview">
+        <div class="preview-label">👁️ معاينة مباشرة</div>
+        <div class="preview-floor"></div>
+        <!-- visitors walking -->
+        <div class="preview-visitor" style="animation-duration:8s;animation-delay:0s;bottom:88px;">🚶</div>
+        <div class="preview-visitor" style="animation-duration:12s;animation-delay:3s;bottom:90px;">👩</div>
+        <div class="booth-stage">
+          <div class="b3d" id="boothPreview">
+            <div class="b3d-sign" id="p-sign">جناح المنتجات الرئيسية — شركة الأطلس</div>
+            <div class="b3d-roof"></div>
+            <div class="b3d-back" id="p-back" style="--bcolor:#1a3a7a">
+              <div class="b3d-icon" id="p-icon">🏭</div>
+              <div class="b3d-name" id="p-name">جناح المنتجات الرئيسية</div>
+              <div class="b3d-tag" id="p-tag">شركة الأطلس</div>
+              <div class="booth-items" id="p-items"></div>
+            </div>
+            <div class="b3d-floor"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- booth stats card -->
+      <div class="card" style="margin-top:1.2rem">
+        <h3>📊 إحصائيات الجناح</h3>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;text-align:center;">
+          <div><div style="font-size:1.5rem;font-weight:700;color:var(--gold);font-family:'Tajawal',sans-serif">487</div><div style="font-size:.75rem;color:var(--gray)">زيارة</div></div>
+          <div><div style="font-size:1.5rem;font-weight:700;color:var(--cyan);font-family:'Tajawal',sans-serif">5.2د</div><div style="font-size:.75rem;color:var(--gray)">متوسط</div></div>
+          <div><div style="font-size:1.5rem;font-weight:700;color:var(--green);font-family:'Tajawal',sans-serif">12%</div><div style="font-size:.75rem;color:var(--gray)">تحويل</div></div>
+          <div><div style="font-size:1.5rem;font-weight:700;color:var(--gold2);font-family:'Tajawal',sans-serif">4.8⭐</div><div style="font-size:.75rem;color:var(--gray)">تقييم</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+  2. CHATBOT
+══════════════════════════════════════ -->
+<div id="chatbotScreen" class="screen">
+<div class="page-wrap">
+  <div class="page-title">🤖 Chatbot ذكي بالعربية</div>
+  <div class="page-sub">مساعد افتراضي يرد على الزوار تلقائياً — مدعوم بالذكاء الاصطناعي</div>
+  <div class="chat-layout">
+
+    <!-- Chat -->
+    <div class="chat-main">
+      <div class="chat-header">
+        <div class="bot-avatar">🤖</div>
+        <div>
+          <div class="bot-name">نور — مساعدة Goggle</div>
+          <div class="bot-status">متصلة الآن</div>
+        </div>
+      </div>
+      <div class="quick-replies" id="quickReplies">
+        <div class="qr" onclick="sendQuick('ما هي أوقات المعرض؟')">⏰ أوقات المعرض</div>
+        <div class="qr" onclick="sendQuick('كم عدد الأجنحة؟')">🏛️ الأجنحة</div>
+        <div class="qr" onclick="sendQuick('كيف أسجّل في المعرض؟')">📝 التسجيل</div>
+        <div class="qr" onclick="sendQuick('كيف أتواصل مع عارض؟')">💬 التواصل</div>
+        <div class="qr" onclick="sendQuick('هل المعرض مجاني؟')">💰 الأسعار</div>
+      </div>
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="msg-bubble msg-bot">
+          مرحباً بك في معرض الصناعة الجزائري 2025! 🎉<br>أنا نور، مساعدتك الافتراضية. كيف أقدر أساعدك اليوم؟
+          <div class="msg-time">الآن</div>
+        </div>
+      </div>
+      <div class="chat-input-wrap">
+        <input class="chat-input" id="chatInput" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="chat-send" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="chat-sidebar">
+      <div class="stat-mini">
+        <h4>📊 إحصائيات Chatbot اليوم</h4>
+        <div class="sm-row"><span class="sm-label">محادثات نشطة</span><span class="sm-val">47</span></div>
+        <div class="sm-row"><span class="sm-label">أسئلة أُجيبت</span><span class="sm-val">312</span></div>
+        <div class="sm-row"><span class="sm-label">معدل الرضا</span><span class="sm-val">94% ⭐</span></div>
+        <div class="sm-row"><span class="sm-label">متوسط الرد</span><span class="sm-val">1.2 ثانية</span></div>
+      </div>
+
+      <div class="stat-mini">
+        <h4>❓ الأسئلة الأكثر شيوعاً</h4>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)">⏰ أوقات المعرض؟ <span>▼</span></div>
+          <div class="faq-a">المعرض متاح 24/7 عبر الإنترنت لمدة 30 يوماً كاملة بدون أي قيود.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)">🏛️ كم عدد الأجنحة؟ <span>▼</span></div>
+          <div class="faq-a">يضم المعرض 8 أجنحة متخصصة تغطي مختلف القطاعات الصناعية.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)">📝 كيف أسجّل؟ <span>▼</span></div>
+          <div class="faq-a">التسجيل مجاني وفوري — فقط أدخل اسمك وبريدك وابدأ التجول!</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFAQ(this)">💰 هل المعرض مجاني؟ <span>▼</span></div>
+          <div class="faq-a">نعم، الدخول للزوار مجاني تماماً. الرسوم فقط على العارضين.</div>
+        </div>
+      </div>
+
+      <div class="stat-mini">
+        <h4>🌍 الزوار حسب الولاية</h4>
+        <div class="sm-row"><span class="sm-label">الجزائر العاصمة</span><span class="sm-val">34%</span></div>
+        <div class="sm-row"><span class="sm-label">وهران</span><span class="sm-val">18%</span></div>
+        <div class="sm-row"><span class="sm-label">قسنطينة</span><span class="sm-val">14%</span></div>
+        <div class="sm-row"><span class="sm-label">سطيف</span><span class="sm-val">11%</span></div>
+        <div class="sm-row"><span class="sm-label">باقي الولايات</span><span class="sm-val">23%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+  3. EXPO DETAILS
+══════════════════════════════════════ -->
+<div id="detailsScreen" class="screen">
+<div class="page-wrap">
+  <div class="page-title">🏛️ صفحة تفاصيل المعرض</div>
+  <div class="page-sub">ما يراه الزائر عند فتح رابط المعرض</div>
+
+  <!-- hero -->
+  <div class="expo-hero">
+    <div class="expo-hero-badge"><div style="width:7px;height:7px;background:var(--green);border-radius:50%;animation:livePulse 2s infinite;"></div>نشط الآن</div>
+    <h1>معرض الصناعة الجزائري 2025</h1>
+    <p>أكبر تجمع صناعي افتراضي في الجزائر — يضم أبرز الشركات الصناعية من 20 ولاية في مكان واحد.</p>
+    <div class="expo-meta-row">
+      <div class="expo-meta-item">📅 <strong>30 يونيو 2025</strong></div>
+      <div class="expo-meta-item">🏛️ <strong>8 أجنحة</strong></div>
+      <div class="expo-meta-item">🌍 <strong>متاح عالمياً</strong></div>
+      <div class="expo-meta-item">🏢 <strong>شركة الأطلس</strong></div>
+    </div>
+    <div class="expo-actions">
+      <button class="btn-g" onclick="toast('✅ تم تسجيلك كزائر!')">📝 سجّل كزائر مجاناً</button>
+      <button class="btn-o" onclick="window.open('expo3d.html')">🏛️ ادخل المعرض 3D</button>
+      <button class="btn-o" onclick="toast('🔗 تم نسخ الرابط!')">🔗 مشاركة</button>
+    </div>
+  </div>
+
+  <!-- live -->
+  <div class="live-bar">
+    <div class="live-dot"></div>
+    <div class="live-num" id="liveCount">247</div>
+    <div class="live-lbl">زائر متصل الآن</div>
+    <div style="margin-right:auto;display:flex;gap:1.5rem;flex-wrap:wrap;">
+      <div class="expo-meta-item">👁️ <strong>1,247</strong> إجمالي الزيارات</div>
+      <div class="expo-meta-item">⏱️ <strong>4.2 دق</strong> متوسط الجلسة</div>
+      <div class="expo-meta-item">⭐ <strong>4.8</strong> التقييم العام</div>
+    </div>
+  </div>
+
+  <!-- booths -->
+  <div class="card">
+    <h3>🏛️ أجنحة المعرض (8 أجنحة)</h3>
+    <div class="booths-grid">
+      <div class="booth-card" onclick="toast('🏭 فتح جناح المنتجات...')">
+        <div class="bc-thumb" style="background:linear-gradient(135deg,#1a3a7a,#0d2050)">🏭</div>
+        <div class="bc-info"><div class="bc-name">المنتجات الصناعية</div><div class="bc-company">شركة الأطلس</div>
+          <div class="bc-stats"><div class="bc-stat"><div class="v">487</div><div class="l">زائر</div></div><div class="bc-stat"><div class="v">5.2د</div><div class="l">متوسط</div></div><div class="bc-stat"><div class="v">4.9⭐</div><div class="l">تقييم</div></div></div>
+        </div>
+      </div>
+      <div class="booth-card" onclick="toast('💻 فتح جناح التقنية...')">
+        <div class="bc-thumb" style="background:linear-gradient(135deg,#2d1b69,#180d40)">💻</div>
+        <div class="bc-info"><div class="bc-name">التكنولوجيا والبرمجيات</div><div class="bc-company">Algérie Tech</div>
+          <div class="bc-stats"><div class="bc-stat"><div class="v">324</div><div class="l">زائر</div></div><div class="bc-stat"><div class="v">4.1د</div><div class="l">متوسط</div></div><div class="bc-stat"><div class="v">4.7⭐</div><div class="l">تقييم</div></div></div>
+        </div>
+      </div>
+      <div class="booth-card" onclick="toast('🌿 فتح جناح الزراعة...')">
+        <div class="bc-thumb" style="background:linear-gradient(135deg,#1a5c2d,#0d3018)">🌿</div>
+        <div class="bc-info"><div class="bc-name">المنتجات الزراعية</div><div class="bc-company">الصحراء الخضراء</div>
+          <div class="bc-stats"><div class="bc-stat"><div class="v">289</div><div class="l">زائر</div></div><div class="bc-stat"><div class="v">3.8د</div><div class="l">متوسط</div></div><div class="bc-stat"><div class="v">4.8⭐</div><div class="l">تقييم</div></div></div>
+        </div>
+      </div>
+      <div class="booth-card" onclick="toast('🎨 فتح جناح الحرف...')">
+        <div class="bc-thumb" style="background:linear-gradient(135deg,#6b3a1f,#3d2010)">🎨</div>
+        <div class="bc-info"><div class="bc-name">الحرف التقليدية</div><div class="bc-company">جمعية الحرفيين</div>
+          <div class="bc-stats"><div class="bc-stat"><div class="v">215</div><div class="l">زائر</div></div><div class="bc-stat"><div class="v">6.3د</div><div class="l">متوسط</div></div><div class="bc-stat"><div class="v">4.9⭐</div><div class="l">تقييم</div></div></div>
+        </div>
+      </div>
+      <div class="booth-card" onclick="toast('🏗️ فتح جناح البناء...')">
+        <div class="bc-thumb" style="background:linear-gradient(135deg,#3a3a1a,#20200d)">🏗️</div>
+        <div class="bc-info"><div class="bc-name">مواد البناء</div><div class="bc-company">الجزائر للبناء</div>
+          <div class="bc-stats"><div class="bc-stat"><div class="v">198</div><div class="l">زائر</div></div><div class="bc-stat"><div class="v">3.2د</div><div class="l">متوسط</div></div><div class="bc-stat"><div class="v">4.6⭐</div><div class="l">تقييم</div></div></div>
+        </div>
+      </div>
+      <div class="booth-card" onclick="goScreen('ratings')" style="border-style:dashed;background:rgba(201,168,76,.03)">
+        <div class="bc-thumb" style="background:rgba(201,168,76,.08);font-size:2rem">+3</div>
+        <div class="bc-info" style="text-align:center;padding:1.2rem"><div class="bc-name" style="color:var(--gold)">عرض كل الأجنحة</div><div style="font-size:.72rem;color:var(--gray);margin-top:.3rem">3 أجنحة إضافية</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+  4. RATINGS
+══════════════════════════════════════ -->
+<div id="ratingsScreen" class="screen">
+<div class="page-wrap">
+  <div class="page-title">⭐ نظام التقييمات</div>
+  <div class="page-sub">الزوار يقيّمون المعارض والأجنحة — إثبات اجتماعي حقيقي</div>
+
+  <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:1.5rem;align-items:start;flex-wrap:wrap;">
+
+    <!-- rating form -->
+    <div class="card">
+      <h3>✍️ أضف تقييمك</h3>
+      <div class="rating-form">
+        <div style="text-align:center;margin-bottom:1rem;">
+          <div style="font-size:.85rem;color:var(--gray);margin-bottom:.5rem;">تقييمك العام للمعرض</div>
+          <div class="star-select" id="starSelect">
+            <button class="star-btn" onclick="setStar(1)">★</button>
+            <button class="star-btn" onclick="setStar(2)">★</button>
+            <button class="star-btn" onclick="setStar(3)">★</button>
+            <button class="star-btn active" onclick="setStar(4)">★</button>
+            <button class="star-btn active" onclick="setStar(5)">★</button>
+          </div>
+          <div style="font-size:.82rem;color:var(--gold2)" id="starLabel">ممتاز جداً</div>
+        </div>
+        <div class="rating-cats">
+          <div class="rcat">
+            <label>جودة المحتوى</label>
+            <div class="rcat-stars" id="rc1">
+              <span class="rcat-star on" onclick="setRCat('rc1',1)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc1',2)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc1',3)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc1',4)">★</span>
+              <span class="rcat-star" onclick="setRCat('rc1',5)">★</span>
+            </div>
+          </div>
+          <div class="rcat">
+            <label>سهولة التنقل</label>
+            <div class="rcat-stars" id="rc2">
+              <span class="rcat-star on" onclick="setRCat('rc2',1)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc2',2)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc2',3)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc2',4)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc2',5)">★</span>
+            </div>
+          </div>
+          <div class="rcat">
+            <label>التفاعل مع العارضين</label>
+            <div class="rcat-stars" id="rc3">
+              <span class="rcat-star on" onclick="setRCat('rc3',1)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc3',2)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc3',3)">★</span>
+              <span class="rcat-star" onclick="setRCat('rc3',4)">★</span>
+              <span class="rcat-star" onclick="setRCat('rc3',5)">★</span>
+            </div>
+          </div>
+          <div class="rcat">
+            <label>التصميم والمظهر</label>
+            <div class="rcat-stars" id="rc4">
+              <span class="rcat-star on" onclick="setRCat('rc4',1)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc4',2)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc4',3)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc4',4)">★</span>
+              <span class="rcat-star on" onclick="setRCat('rc4',5)">★</span>
+            </div>
+          </div>
+        </div>
+        <div class="fg" style="margin-bottom:.8rem;">
+          <label style="font-size:.78rem;color:var(--gray);display:block;margin-bottom:.4rem;">تعليقك (اختياري)</label>
+          <textarea class="fi-sm" rows="3" placeholder="شاركنا تجربتك مع المعرض..." id="reviewText"></textarea>
+        </div>
+        <button class="btn-g" style="width:100%" onclick="submitReview()">✅ إرسال التقييم</button>
+      </div>
+    </div>
+
+    <!-- overview -->
+    <div>
+      <div class="card">
+        <h3>📊 ملخص التقييمات</h3>
+        <div class="rating-overview">
+          <div class="big-rating">
+            <div class="num">4.8</div>
+            <div class="stars">★★★★★</div>
+            <div class="cnt">من 312 تقييم</div>
+          </div>
+          <div class="rating-bars">
+            <div class="rb-row"><div class="rb-lbl">5★</div><div class="rb-bar"><div class="rb-fill" style="width:72%"></div></div><div class="rb-cnt">225</div></div>
+            <div class="rb-row"><div class="rb-lbl">4★</div><div class="rb-bar"><div class="rb-fill" style="width:20%"></div></div><div class="rb-cnt">62</div></div>
+            <div class="rb-row"><div class="rb-lbl">3★</div><div class="rb-bar"><div class="rb-fill" style="width:5%"></div></div><div class="rb-cnt">16</div></div>
+            <div class="rb-row"><div class="rb-lbl">2★</div><div class="rb-bar"><div class="rb-fill" style="width:2%"></div></div><div class="rb-cnt">6</div></div>
+            <div class="rb-row"><div class="rb-lbl">1★</div><div class="rb-bar"><div class="rb-fill" style="width:1%"></div></div><div class="rb-cnt">3</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="reviews-list" id="reviewsList">
+        <div class="review-card">
+          <div class="rc-header"><div class="rc-avatar">م</div><div><div class="rc-name">محمد الأمين — الجزائر العاصمة</div><div class="rc-stars">★★★★★</div></div><div class="rc-date">2025-06-05</div></div>
+          <div class="rc-text">تجربة مذهلة! المعرض احترافي جداً والتنقل بين الأجنحة سهل وممتع. وجدت عروضاً لم أكن أعرف بوجودها.</div>
+        </div>
+        <div class="review-card">
+          <div class="rc-header"><div class="rc-avatar">ف</div><div><div class="rc-name">فاطمة بن علي — وهران</div><div class="rc-stars">★★★★☆</div></div><div class="rc-date">2025-06-04</div></div>
+          <div class="rc-text">أفضل معرض افتراضي استخدمته. فريق الدعم يرد بسرعة والأجنحة مصممة بشكل جميل جداً.</div>
+        </div>
+        <div class="review-card">
+          <div class="rc-header"><div class="rc-avatar">ك</div><div><div class="rc-name">كمال زروق — سطيف</div><div class="rc-stars">★★★★★</div></div><div class="rc-date">2025-06-03</div></div>
+          <div class="rc-text">وفّر عليّ السفر من سطيف للجزائر العاصمة! رأيت كل الشركات التي أريد في ساعتين فقط.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════
+  5. REPORT
+══════════════════════════════════════ -->
+<div id="reportScreen" class="screen">
+<div class="page-wrap">
+  <div class="page-title">📊 تقرير المعرض التلقائي</div>
+  <div class="page-sub">يُنشأ تلقائياً بعد انتهاء كل معرض — احترافي وقابل للطباعة</div>
+
+  <div class="report-actions">
+    <button class="btn-g" onclick="toast('📥 جاري تحميل PDF...')">📥 تحميل PDF</button>
+    <button class="btn-o" onclick="toast('📧 تم الإرسال للبريد!')">📧 إرسال للبريد</button>
+    <button class="btn-o" onclick="toast('🖨️ جاري الطباعة...')">🖨️ طباعة</button>
+    <button class="btn-o" onclick="toast('🔗 تم نسخ رابط التقرير!')">🔗 مشاركة الرابط</button>
+  </div>
+
+  <div class="report-preview">
+    <div class="rp-header">
+      <div>
+        <div class="rp-logo">🌐 Goggle</div>
+        <div class="rp-title">تقرير أداء المعرض الافتراضي</div>
+      </div>
+      <div style="text-align:left">
+        <div style="font-size:1rem;font-weight:700">معرض الصناعة الجزائري 2025</div>
+        <div style="font-size:.78rem;opacity:.7">01 يونيو — 30 يونيو 2025</div>
+        <div style="font-size:.78rem;opacity:.7;margin-top:.2rem">صدر في: 01 يوليو 2025</div>
+      </div>
+    </div>
+    <div class="rp-body">
+      <!-- KPIs -->
+      <div class="rp-kpis">
+        <div class="rp-kpi"><div class="rv">1,247</div><div class="rl">إجمالي الزيارات</div><div class="rch">▲ +34% عن المتوقع</div></div>
+        <div class="rp-kpi"><div class="rv">4.2د</div><div class="rl">متوسط وقت الجلسة</div><div class="rch">▲ +12% عن المتوسط</div></div>
+        <div class="rp-kpi"><div class="rv">89</div><div class="rl">زائر مسجّل</div><div class="rch">▲ 7.1% معدل تحويل</div></div>
+        <div class="rp-kpi"><div class="rv">4.8⭐</div><div class="rl">متوسط التقييم</div><div class="rch">من 312 تقييم</div></div>
+      </div>
+
+      <!-- booths table -->
+      <div class="rp-section">
+        <h3>أداء الأجنحة</h3>
+        <table class="rp-table">
+          <thead><tr><th>الجناح</th><th>الزيارات</th><th>متوسط الوقت</th><th>التقييم</th><th>التحويل</th><th>الترتيب</th></tr></thead>
+          <tbody>
+            <tr><td>🏭 المنتجات الصناعية</td><td>487</td><td>5.2 دق</td><td>4.9 ⭐</td><td>12%</td><td>🥇 الأول</td></tr>
+            <tr><td>💻 التكنولوجيا</td><td>324</td><td>4.1 دق</td><td>4.7 ⭐</td><td>8%</td><td>🥈 الثاني</td></tr>
+            <tr><td>🌿 المنتجات الزراعية</td><td>289</td><td>3.8 دق</td><td>4.8 ⭐</td><td>15%</td><td>🥉 الثالث</td></tr>
+            <tr><td>🎨 الحرف التقليدية</td><td>215</td><td>6.3 دق</td><td>4.9 ⭐</td><td>6%</td><td>4</td></tr>
+            <tr><td>🏗️ مواد البناء</td><td>198</td><td>3.2 دق</td><td>4.6 ⭐</td><td>9%</td><td>5</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- chart -->
+      <div class="rp-section">
+        <h3>توزيع الزيارات حسب الولاية</h3>
+        <div class="rp-bar-chart">
+          <div class="rp-bc-row"><div class="rp-bc-lbl">الجزائر العاصمة</div><div class="rp-bc-bar"><div class="rp-bc-fill" style="width:42%"></div></div><div class="rp-bc-val">524</div></div>
+          <div class="rp-bc-row"><div class="rp-bc-lbl">وهران</div><div class="rp-bc-bar"><div class="rp-bc-fill" style="width:22%"></div></div><div class="rp-bc-val">274</div></div>
+          <div class="rp-bc-row"><div class="rp-bc-lbl">قسنطينة</div><div class="rp-bc-bar"><div class="rp-bc-fill" style="width:17%"></div></div><div class="rp-bc-val">212</div></div>
+          <div class="rp-bc-row"><div class="rp-bc-lbl">سطيف</div><div class="rp-bc-bar"><div class="rp-bc-fill" style="width:11%"></div></div><div class="rp-bc-val">137</div></div>
+          <div class="rp-bc-row"><div class="rp-bc-lbl">باقي الولايات</div><div class="rp-bc-bar"><div class="rp-bc-fill" style="width:8%"></div></div><div class="rp-bc-val">100</div></div>
+        </div>
+      </div>
+
+      <!-- recommendations -->
+      <div class="rp-section">
+        <h3>توصيات للمعرض القادم</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;">
+          <div style="background:#f0f3fb;border-radius:8px;padding:.8rem;border-right:3px solid #c9a84c;">
+            <div style="font-size:.78rem;font-weight:700;color:#1a2a7a;margin-bottom:.3rem;">✅ نقاط القوة</div>
+            <div style="font-size:.72rem;color:#555;line-height:1.6;">• جناح المنتجات الصناعية حقق أعلى زيارات<br>• معدل التحويل 7.1% ممتاز<br>• متوسط الجلسة أعلى من المعيار العالمي</div>
+          </div>
+          <div style="background:#fff8f0;border-radius:8px;padding:.8rem;border-right:3px solid #ff9800;">
+            <div style="font-size:.78rem;font-weight:700;color:#e65100;margin-bottom:.3rem;">⚡ فرص التحسين</div>
+            <div style="font-size:.72rem;color:#555;line-height:1.6;">• زيادة محتوى الفيديو في الأجنحة<br>• تفعيل الدردشة المباشرة في ساعات الذروة<br>• استهداف الولايات الجنوبية أكثر</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rp-footer">
+      <div>تقرير سري — خاص بـ شركة الأطلس للصناعات</div>
+      <div class="rp-badge">Goggle 2025</div>
+      <div>الصفحة 1 من 1</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id+'Screen').classList.add('active');
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('nbtn-active'));
+  const nb=document.getElementById('nb-'+id);
+  if(nb){nb.classList.add('nbtn-active');}
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════
+// BOOTH BUILDER
+// ══════════════════════════════════════
+let boothIcon='🏭';
+
+function setBColor(c,el){
+  document.getElementById('p-back').style.setProperty('--bcolor',c);
+  document.querySelectorAll('.cbox').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+function setBIcon(icon,el){
+  boothIcon=icon;
+  document.getElementById('p-icon').textContent=icon;
+  document.querySelectorAll('.elem-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+function updateBooth(){
+  const name=document.getElementById('boothName').value||'جناح جديد';
+  const company=document.getElementById('boothCompany').value||'اسم الشركة';
+  document.getElementById('p-name').textContent=name;
+  document.getElementById('p-tag').textContent=company;
+  document.getElementById('p-sign').textContent=name+' — '+company;
+}
+function addElem(icon,label){
+  const items=document.getElementById('p-items');
+  if(items.children.length>=6){toast('⚠️ الحد الأقصى 6 عناصر');return;}
+  const el=document.createElement('div');
+  el.className='bi';
+  el.innerHTML=`${icon}<div class="bi-label">${label}</div>`;
+  el.onclick=()=>{el.remove();toast('🗑️ تم حذف العنصر');};
+  items.appendChild(el);
+  toast('✅ تم إضافة '+label);
+}
+function updateSize(){
+  const v=document.getElementById('sizeRange').value;
+  const sizes=['','صغير','متوسط','كبير'];
+  document.getElementById('sizeVal').textContent=sizes[v];
+  const booth=document.getElementById('boothPreview');
+  const scales=[1,0.75,1,1.3];
+  booth.style.transform=`perspective(600px) rotateX(5deg) scale(${scales[v]})`;
+}
+function saveBooth(){toast('✅ تم حفظ تصميم الجناح بنجاح!');}
+function resetBooth(){
+  document.getElementById('p-back').style.setProperty('--bcolor','#1a3a7a');
+  document.getElementById('p-icon').textContent='🏭';
+  document.getElementById('p-name').textContent='جناح المنتجات الرئيسية';
+  document.getElementById('p-tag').textContent='شركة الأطلس';
+  document.getElementById('p-sign').textContent='جناح المنتجات الرئيسية — شركة الأطلس';
+  document.getElementById('p-items').innerHTML='';
+  document.getElementById('boothName').value='جناح المنتجات الرئيسية';
+  document.getElementById('boothCompany').value='شركة الأطلس';
+  document.getElementById('sizeRange').value=2;
+  document.getElementById('sizeVal').textContent='متوسط';
+  document.getElementById('boothPreview').style.transform='perspective(600px) rotateX(5deg) scale(1)';
+  toast('🔄 تم إعادة التعيين');
+}
+
+// ══════════════════════════════════════
+// CHATBOT
+// ══════════════════════════════════════
+const botReplies={
+  'أوقات':'المعرض متاح 24 ساعة يومياً طوال شهر يونيو 2025 — لا قيود زمنية! ⏰',
+  'أجنحة':'يضم المعرض 8 أجنحة متخصصة: الصناعة، التكنولوجيا، الزراعة، الحرف التقليدية، البناء، وأكثر. 🏛️',
+  'سجّل':'التسجيل سهل ومجاني! فقط اضغط زر "سجّل كزائر" وأدخل اسمك وبريدك. 📝',
+  'تواصل':'يمكنك التواصل مع أي عارض عبر الدردشة المباشرة داخل جناحه أو عبر بيانات الاتصال المعروضة. 💬',
+  'مجاني':'نعم! الدخول للزوار مجاني تماماً. 🎉 الرسوم فقط على الشركات العارضة.',
+  'default':'شكراً على سؤالك! 😊 فريقنا يراجع استفسارك وسيرد عليك خلال دقائق. هل تريد التواصل مع عارض معين؟'
+};
+function getReply(msg){
+  for(const [k,v] of Object.entries(botReplies)){
+    if(msg.includes(k.substring(0,4))) return v;
+  }
+  return botReplies.default;
+}
+function sendMsg(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim();
+  if(!msg) return;
+  addMsg(msg,'user');
+  input.value='';
+  showTyping();
+  setTimeout(()=>{
+    removeTyping();
+    addMsg(getReply(msg),'bot');
+  },1200+Math.random()*800);
+}
+function sendQuick(msg){
+  document.getElementById('chatInput').value=msg;
+  sendMsg();
+}
+function addMsg(text,type){
+  const msgs=document.getElementById('chatMsgs');
+  const div=document.createElement('div');
+  div.className=`msg-bubble msg-${type}`;
+  const now=new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+  div.innerHTML=`${text}<div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+let typingEl=null;
+function showTyping(){
+  const msgs=document.getElementById('chatMsgs');
+  typingEl=document.createElement('div');
+  typingEl.className='msg-bubble msg-bot typing';
+  typingEl.innerHTML='<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  msgs.appendChild(typingEl);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function removeTyping(){if(typingEl){typingEl.remove();typingEl=null;}}
+function toggleFAQ(el){
+  const a=el.nextElementSibling;
+  a.classList.toggle('open');
+  el.querySelector('span').textContent=a.classList.contains('open')?'▲':'▼';
+}
+
+// ══════════════════════════════════════
+// LIVE VISITOR COUNTER
+// ══════════════════════════════════════
+setInterval(()=>{
+  const el=document.getElementById('liveCount');
+  if(!el) return;
+  let v=parseInt(el.textContent);
+  v+=Math.random()>.5?Math.ceil(Math.random()*3):-Math.ceil(Math.random()*2);
+  v=Math.max(200,Math.min(350,v));
+  el.textContent=v;
+},3000);
+
+// ══════════════════════════════════════
+// RATINGS
+// ══════════════════════════════════════
+let curStars=4;
+const starLabels=['','سيء','مقبول','جيد','ممتاز جداً','رائع!'];
+function setStar(n){
+  curStars=n;
+  document.querySelectorAll('.star-btn').forEach((b,i)=>b.classList.toggle('active',i<n));
+  document.getElementById('starLabel').textContent=starLabels[n];
+}
+function setRCat(id,n){
+  document.querySelectorAll('#'+id+' .rcat-star').forEach((s,i)=>s.classList.toggle('on',i<n));
+}
+function submitReview(){
+  const text=document.getElementById('reviewText').value;
+  if(!text.trim()){toast('⚠️ اكتب تعليقاً أولاً');return;}
+  const list=document.getElementById('reviewsList');
+  const div=document.createElement('div');
+  div.className='review-card';
+  div.style.animation='msgPop .4s ease';
+  div.innerHTML=`
+    <div class="rc-header"><div class="rc-avatar">أ</div><div><div class="rc-name">أنت — للتو</div><div class="rc-stars">${'★'.repeat(curStars)}${'☆'.repeat(5-curStars)}</div></div><div class="rc-date">الآن</div></div>
+    <div class="rc-text">${text}</div>`;
+  list.prepend(div);
+  document.getElementById('reviewText').value='';
+  toast('✅ تم نشر تقييمك! شكراً 🌟');
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// animate report bars on view
+setTimeout(()=>{
+  document.querySelectorAll('.rp-bc-fill,.rb-fill').forEach(b=>{
+    const w=b.style.width; b.style.width='0';
+    setTimeout(()=>b.style.width=w,300);
+  });
+},500);
+</script>
+<nav class="ev-nav">
+<a href="index.html">🌐 <span class="ev-lbl">الرئيسية</span></a>
+<a href="app.html">🔐 <span class="ev-lbl">الدخول</span></a>
+<a href="visitor.html">🎫 <span class="ev-lbl">بوابة الزوار</span></a>
+<a href="expo3d.html">🏛️ <span class="ev-lbl">المعرض 3D</span></a>
+<a href="features.html" class="active">✨ <span class="ev-lbl">الميزات</span></a>
+</nav>
+</body>
+</html>
